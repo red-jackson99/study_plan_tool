@@ -1,3 +1,4 @@
+/// <reference types="vitest" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { viteSingleFile } from "vite-plugin-singlefile";
@@ -26,6 +27,14 @@ export default defineConfig({
         // 不分块，全部内联到 HTML
         inlineDynamicImports: true,
       },
+    },
+  },
+  test: {
+    globals: true,
+    environment: "jsdom",
+    setupFiles: ["./src/test-setup.ts"],
+    alias: {
+      "@": resolve(__dirname, "./src"),
     },
   },
 });

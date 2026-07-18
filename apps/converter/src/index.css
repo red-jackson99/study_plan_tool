@@ -3,49 +3,132 @@
 @tailwind utilities;
 
 @layer base {
+  /* ============================================================
+     apps/converter/src/index.css — 主题 token
+     中公课表转换工具  v1.0  (theme-tokens.md 落地)
+     ============================================================ */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    /* ---------- 基础色板（品牌蓝主色） ---------- */
+    --background:         0 0% 98%;
+    --foreground:         222 20% 14%;
+
+    --card:               0 0% 100%;
+    --card-foreground:    222 20% 14%;
+
+    --popover:            0 0% 100%;
+    --popover-foreground: 222 20% 14%;
+
+    /* 品牌主色：中公蓝 hsl(214 77% 42%) */
+    --primary:            214 77% 42%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary:          214 40% 93%;
+    --secondary-foreground: 214 50% 28%;
+
+    --muted:              220 14% 93%;
+    --muted-foreground:   220 12% 46%;
+
+    --accent:             214 77% 56%;
+    --accent-foreground:  0 0% 100%;
+
+    --destructive:        0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border:             220 14% 88%;
+    --input:              220 14% 88%;
+    --ring:               214 77% 42%;
+
+    --radius:             0.5rem;
+
+    /* ---------- 语义状态色（本项目扩展，非 shadcn 原生） ---------- */
+
+    /* 可编辑高亮（自动解析失败，需人工填写） */
+    --editable-bg:        45 100% 94%;
+    --editable-border:    38 92% 60%;
+    --editable-fg:        30 80% 28%;
+
+    /* 可编辑高亮——正常可编辑（有值） */
+    --editable-normal-bg:     214 40% 97%;
+    --editable-normal-border: 214 50% 75%;
+
+    /* 置灰只读列（学习记录ID / 文档记录id） */
+    --disabled-bg:        220 14% 93%;
+    --disabled-fg:        220 10% 60%;
+    --disabled-border:    220 14% 85%;
+
+    /* 失败/阻止状态（ambiguous 转换失败） */
+    --status-fail-bg:     0 86% 97%;
+    --status-fail-border: 0 72% 70%;
+    --status-fail-fg:     0 65% 38%;
+    --status-fail-badge:  0 72% 51%;
+
+    /* 警告状态（手机号/考试类型/科目缺失） */
+    --status-warn-bg:     45 100% 95%;
+    --status-warn-border: 38 92% 60%;
+    --status-warn-fg:     30 80% 28%;
+    --status-warn-badge:  38 92% 50%;
+
+    /* 成功状态 */
+    --status-ok-bg:       142 56% 95%;
+    --status-ok-border:   142 56% 60%;
+    --status-ok-fg:       142 56% 22%;
+    --status-ok-badge:    142 56% 40%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --background:         222 20% 10%;
+    --foreground:         210 20% 92%;
+
+    --card:               222 20% 13%;
+    --card-foreground:    210 20% 92%;
+
+    --popover:            222 20% 13%;
+    --popover-foreground: 210 20% 92%;
+
+    --primary:            214 77% 56%;
+    --primary-foreground: 222 20% 10%;
+
+    --secondary:          214 30% 22%;
+    --secondary-foreground: 214 60% 80%;
+
+    --muted:              220 14% 22%;
+    --muted-foreground:   220 12% 58%;
+
+    --accent:             214 77% 65%;
+    --accent-foreground:  222 20% 10%;
+
+    --destructive:        0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border:             220 14% 26%;
+    --input:              220 14% 26%;
+    --ring:               214 77% 56%;
+
+    --editable-bg:        38 50% 18%;
+    --editable-border:    38 70% 45%;
+    --editable-fg:        38 80% 75%;
+
+    --editable-normal-bg:     214 30% 18%;
+    --editable-normal-border: 214 40% 40%;
+
+    --disabled-bg:        220 14% 18%;
+    --disabled-fg:        220 10% 44%;
+    --disabled-border:    220 14% 24%;
+
+    --status-fail-bg:     0 50% 16%;
+    --status-fail-border: 0 55% 42%;
+    --status-fail-fg:     0 80% 75%;
+    --status-fail-badge:  0 62% 45%;
+
+    --status-warn-bg:     38 50% 16%;
+    --status-warn-border: 38 65% 40%;
+    --status-warn-fg:     38 80% 75%;
+    --status-warn-badge:  38 70% 45%;
+
+    --status-ok-bg:       142 40% 14%;
+    --status-ok-border:   142 45% 36%;
+    --status-ok-fg:       142 60% 70%;
+    --status-ok-badge:    142 50% 38%;
   }
 }
 
