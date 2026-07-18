@@ -1,0 +1,67 @@
+[
+  {
+    "scenario": "T1.1 priority over T2",
+    "date": "2026/07/20",
+    "weekday": "星期一",
+    "timeSlot": "9:00-11:30",
+    "rawName": "直播回放：行测精讲+刷题合集",
+    "cleanName": "直播回放：行测精讲+刷题合集",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "replay",
+    "note": "T1.1 显式前缀命中，直接定型 replay；虽含「刷题」(KW_PR) 和「精讲」，T2 冲突检测不触发（J3：前缀不剥离）"
+  },
+  {
+    "scenario": "T1.2 priority over T2",
+    "date": "2026/07/21",
+    "weekday": "星期二",
+    "timeSlot": "9:00-11:30",
+    "rawName": "刷题+小考：直播精讲专项",
+    "cleanName": "刷题+小考：直播精讲专项",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "practice_test",
+    "note": "T1.2 显式前缀命中，定型 practice_test；虽含「直播」(KW_LIVE)，T2 不触发"
+  },
+  {
+    "scenario": "T1.3 priority over T2",
+    "date": "2026/07/22",
+    "weekday": "星期三",
+    "timeSlot": "9:00-11:30",
+    "rawName": "直播：模考小考习题刷题",
+    "cleanName": "直播：模考小考习题刷题",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "live",
+    "note": "T1.3 显式前缀「直播：」命中，定型 live；若走 T2 则多类型命中 → ambiguous，T1 阻止进入 T2"
+  },
+  {
+    "scenario": "T1.4 priority over T2",
+    "date": "2026/07/23",
+    "weekday": "星期四",
+    "timeSlot": "9:00-11:30",
+    "rawName": "视频课：5000题刷题+模考",
+    "cleanName": "视频课：5000题刷题+模考",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "video",
+    "note": "T1.4 显式前缀「视频课：」命中，定型 video；T2 不触发（X 系列跨类型覆盖在 T1 之后单独处理）"
+  },
+  {
+    "scenario": "T1.5 priority over T2",
+    "date": "2026/07/24",
+    "weekday": "星期五",
+    "timeSlot": "9:00-11:30",
+    "rawName": "刷题：直播精讲+模考专项",
+    "cleanName": "刷题：直播精讲+模考专项",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "practice",
+    "note": "T1.5 显式前缀「刷题：」命中，定型 practice；T2 不触发"
+  }
+]

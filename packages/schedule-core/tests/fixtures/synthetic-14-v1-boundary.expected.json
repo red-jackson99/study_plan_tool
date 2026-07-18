@@ -1,0 +1,110 @@
+[
+  {
+    "scenario": "V1 白名单 — 视频课",
+    "rawName": "【视频课】【行测基础】数量关系入门",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【视频课】【行测基础】数量关系入门",
+    "reason": "第 1 个【】=\"视频课\"命中白名单 → 旧格式"
+  },
+  {
+    "scenario": "V1 白名单 — 刷题",
+    "rawName": "【刷题】【习题集】5000题刷题",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【刷题】【习题集】5000题刷题",
+    "reason": "第 1 个【】=\"刷题\"命中白名单 → 旧格式"
+  },
+  {
+    "scenario": "V1 白名单 — 刷题+小考",
+    "rawName": "【刷题+小考】【模考卷】强度检测",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【刷题+小考】【模考卷】强度检测",
+    "reason": "第 1 个【】=\"刷题+小考\"命中白名单 → 旧格式"
+  },
+  {
+    "scenario": "V1 特征词 — 精析",
+    "rawName": "【题型精析】-「学」-行测",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【题型精析】-「学」-行测",
+    "reason": "第 1 个【】含\"精析\"特征词 → 旧格式"
+  },
+  {
+    "scenario": "V1 特征词 — 精讲",
+    "rawName": "【精讲课】-行测-言语理解",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【精讲课】-行测-言语理解",
+    "reason": "第 1 个【】含\"精讲\"特征词 → 旧格式"
+  },
+  {
+    "scenario": "V1 特征词 — 直播",
+    "rawName": "【直播专项】精讲-行测",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【直播专项】精讲-行测",
+    "reason": "第 1 个【】含\"直播\"特征词 → 旧格式"
+  },
+  {
+    "scenario": "V1 特征词 — 视频",
+    "rawName": "【视频精讲】-申论",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【视频精讲】-申论",
+    "reason": "第 1 个【】含\"视频\"特征词 → 旧格式"
+  },
+  {
+    "scenario": "V1 特征词 — 刷题（特征词，非白名单精确匹配）",
+    "rawName": "【刷题练习】-行测-5000题",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【刷题练习】-行测-5000题",
+    "reason": "第 1 个【】含\"刷题\"特征词（\"刷题练习\"非白名单精确值\"刷题\"，但含子串\"刷题\"触发特征词排除）→ 旧格式"
+  },
+  {
+    "scenario": "V1 结构边界 — 双【】不连续起头",
+    "rawName": "【国考】直播课程【行测文-言语1】精讲",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【国考】直播课程【行测文-言语1】精讲",
+    "reason": "两个【】之间有非【】内容，不满足「连续双【】起头」条件 → 旧格式"
+  },
+  {
+    "scenario": "V1 结构边界 — 第 1 个【】内容为空",
+    "rawName": "【】【行测文-言语1】直播精讲",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【】【行测文-言语1】直播精讲",
+    "reason": "第 1 个【】内容为空，不应作为考试类型 → 旧格式"
+  },
+  {
+    "scenario": "V1 新格式成功 — 事业单位",
+    "rawName": "【事业单位】【综合应用A类】习题训练",
+    "isNewFormat": true,
+    "examType": "事业单位",
+    "subject": "综合应用A类",
+    "cleanName": "习题训练",
+    "reason": "双【】连续起头，\"事业单位\"不在白名单且不含特征词 → 新格式；cleanName = 剥离前两【】后内容"
+  },
+  {
+    "scenario": "V1 新格式 — subject 含连字符",
+    "rawName": "【国考】【行测文-言语1】【直播课程】精讲课",
+    "isNewFormat": true,
+    "examType": "国考",
+    "subject": "行测文-言语1",
+    "cleanName": "【直播课程】精讲课",
+    "reason": "subject 含连字符，仍正确解析；cleanName 从第 3 个【】起算"
+  }
+]

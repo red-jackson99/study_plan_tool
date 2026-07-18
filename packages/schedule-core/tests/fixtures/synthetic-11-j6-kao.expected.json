@@ -1,0 +1,47 @@
+[
+  {
+    "scenario": "J6 正例：「考」带书名括号，命中 KW_PT → practice_test",
+    "date": "2026/07/20",
+    "weekday": "星期一",
+    "timeSlot": "9:00-11:30",
+    "rawName": "行测「考」模拟专项",
+    "type": "practice_test",
+    "reason": "「考」原样匹配（带「」括号），KW_PT 命中，唯一类型 → practice_test"
+  },
+  {
+    "scenario": "J6 正例：「考」带括号 + KW_PR → ambiguous",
+    "date": "2026/07/21",
+    "weekday": "星期二",
+    "timeSlot": "9:00-11:30",
+    "rawName": "「考」刷题题库训练",
+    "type": "ambiguous",
+    "reason": "KW_PT(「考」) + KW_PR(刷题、题库) 双组命中 → ambiguous（J6 验证：「考」确实命中 KW_PT）"
+  },
+  {
+    "scenario": "J6 反例：普通「考」字，不匹配 KW_PT，0 命中 → video",
+    "date": "2026/07/22",
+    "weekday": "星期三",
+    "timeSlot": "9:00-11:30",
+    "rawName": "考研专项行测基础课",
+    "type": "video",
+    "reason": "「考」不带括号，KW_PT 不命中；0 类型命中 → video 默认（T2.5）"
+  },
+  {
+    "scenario": "J6 反例：「备考」中的「考」字，不匹配 KW_PT",
+    "date": "2026/07/23",
+    "weekday": "星期四",
+    "timeSlot": "9:00-11:30",
+    "rawName": "备考行测冲刺资料课",
+    "type": "video",
+    "reason": "「备考」含「考」字但无「」括号，KW_PT 不命中 → video"
+  },
+  {
+    "scenario": "J6 反例：「考试」中的「考」字，不匹配 KW_PT",
+    "date": "2026/07/24",
+    "weekday": "星期五",
+    "timeSlot": "9:00-11:30",
+    "rawName": "考试技巧行测精华课",
+    "type": "video",
+    "reason": "「考试」含「考」字但无「」括号，不触发 KW_PT → video"
+  }
+]

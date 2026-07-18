@@ -33,6 +33,8 @@ import {
   shouldSkipCell,
   WEEKDAY_MAP,
 } from "./config.js";
+import { classify } from "./classifier.js";
+import { generateScripts } from "./scripts.js";
 
 // ----------------------------------------------------------------
 // 公开 API
@@ -229,6 +231,10 @@ export function extractLabels(rawName: string): LabelExtractResult {
   }
 
   // 第四步：双重排除判定（V1）
+  // 排除零：第 1 个【】内容为空（GAP-4 fix：空内容不能作为考试类型，按旧格式处理）
+  if (firstLabel === "") {
+    return { isNewFormat: false, examType: "", subject: "", cleanName: rawName };
+  }
   // 排除一：第 1 个【】内容命中课程标签白名单
   if (COURSE_LABEL_WHITELIST.includes(firstLabel)) {
     return { isNewFormat: false, examType: "", subject: "", cleanName: rawName };
@@ -399,10 +405,17 @@ function extractRecords(
         const rawName = rawText;
         const cleanName = labelResult.cleanName;
 
-        // M1 占位：classifier 未实现，courseType 暂为 video，ambiguous = false
-        // TODO M2：调用 classifier(cleanName) 替换以下两行
-        const courseType = "video" as const;
-        const ambiguous = false;
+        // M2：调用 classifier 识别课程类型
+        const courseType = classify(cleanName);
+        const ambiguous = courseType === "ambiguous";
+
+        // M2：生成话术
+        const { script, status } = generateScripts(
+          courseType,
+          cleanName,
+          studentName,
+          tsRow.timeslot
+        );
 
         const record: ScheduleRecord = {
           studentName,
@@ -411,8 +424,8 @@ function extractRecords(
           weekday,
           timeslot: tsRow.timeslot,
           courseName: cleanName,
-          script: "", // TODO M2：话术生成
-          status: "", // TODO M2：督学情况生成
+          script,
+          status,
           studyRecordId: "",
           phone: "", // 由调用方填充
           examType: labelResult.examType,
@@ -429,8 +442,7 @@ function extractRecords(
     }
   }
 
-  // P5：同天练习合并（M1 最小实现）
-  // TODO M2：classifier 就绪后，改为基于 courseType 判断
+  // P5：同天练习合并（M2：基于 courseType 判断）
   return applyPracticeDedup(records);
 }
 
@@ -498,47 +510,37 @@ function parseWeekdayRow(
 // ----------------------------------------------------------------
 
 /**
- * P5：同天已有正式课程时，跳过类型为 practice 的纯刷题行
+ * P5：同天已有正式课程时，跳过类型为 practice 的纯刷题行（M2 完整实现）
  *
- * M1 最小实现：
- *   "正式课程"判断 = courseType !== "practice"（M1 全为 video 占位，此逻辑 M2 才真正生效）
- *   "纯刷题行"判断 = 课程名 cleanName 包含"刷题"且不含直播/视频/模考/小考关键词（M1 保守估计）
+ * "正式课程"（J7）：courseType ∈ video / live / replay / practice_test（含 practice_test）
+ * "纯刷题行"：courseType === "practice"
  *
- * M2 替换：classifier 就绪后直接用 record.courseType === "practice"
+ * 两次遍历：第一次收集有正式课程的（学员+日期）对，第二次过滤纯刷题行。
  */
 function applyPracticeDedup(records: ScheduleRecord[]): ScheduleRecord[] {
-  // 统计每个（学员 + 日期）的已有课程类型
   // key = `${studentName}__${date}`
   const hasFormalCourse = new Set<string>();
 
-  // 两次遍历：第一次标记有正式课程的（日期，学员）对
+  // 第一次：标记有正式课程的（学员, 日期）对
+  // GAP-1 fix：用白名单判定正式课程（J7），而非取反——
+  // ambiguous / practice 均不算正式课程；取反会把 ambiguous 也计入正式课程
+  const FORMAL_COURSE_TYPES = new Set<string>([
+    "video",
+    "live",
+    "replay",
+    "practice_test",
+  ]);
   for (const r of records) {
-    // M1 暂时：courseType 全为 video，视为有正式课程
-    // M2 后：if (r.courseType !== "practice") hasFormalCourse.add(...)
-    if (!looksLikePurePractice(r.courseName)) {
+    if (FORMAL_COURSE_TYPES.has(r.courseType)) {
       hasFormalCourse.add(`${r.studentName}__${r.date}`);
     }
   }
 
   // 第二次：过滤纯刷题行
   return records.filter((r) => {
-    if (!looksLikePurePractice(r.courseName)) return true;
+    if (r.courseType !== "practice") return true;
     const key = `${r.studentName}__${r.date}`;
-    // 如果当天有正式课程，跳过纯刷题行
+    // 当天有正式课程时跳过纯刷题行
     return !hasFormalCourse.has(key);
   });
-}
-
-/**
- * 启发式判断是否"纯刷题行"（M1 最小实现，M2 后被 classifier 取代）
- */
-function looksLikePurePractice(courseName: string): boolean {
-  if (!courseName) return false;
-  const hasPracticeKw = courseName.includes("刷题");
-  if (!hasPracticeKw) return false;
-  // 含直播/视频/模考/小考则不算纯刷题
-  const hasMixKw = ["直播", "视频", "模考", "小考"].some((kw) =>
-    courseName.includes(kw)
-  );
-  return !hasMixKw;
 }

@@ -1,0 +1,58 @@
+[
+  {
+    "scenario": "T2.3 KW_PT(题】) + KW_PR(刷题)",
+    "date": "2026/07/20",
+    "weekday": "星期一",
+    "timeSlot": "9:00-11:30",
+    "rawName": "行测模考题】刷题精练",
+    "type": "ambiguous",
+    "reason": "KW_PT(模考) + KW_PR(题】、刷题) 双组命中 → ≥2 类型 → ambiguous",
+    "note": "同时验证「题】」和「刷题」均属 KW_PR；「模考」属 KW_PT"
+  },
+  {
+    "scenario": "T2.3 KW_PT(小考) + KW_PR(题/天)",
+    "date": "2026/07/21",
+    "weekday": "星期二",
+    "timeSlot": "9:00-11:30",
+    "rawName": "小考前100题/天训练",
+    "type": "ambiguous",
+    "reason": "KW_PT(小考) + KW_PR(题/天) 双组命中 → ambiguous"
+  },
+  {
+    "scenario": "T2.3 KW_PT(强度检测) + KW_PR(5000题)",
+    "date": "2026/07/22",
+    "weekday": "星期三",
+    "timeSlot": "9:00-11:30",
+    "rawName": "5000题强度检测计划",
+    "type": "ambiguous",
+    "reason": "KW_PT(强度检测) + KW_PR(5000题) 双组命中 → ambiguous"
+  },
+  {
+    "scenario": "T2.3 三组全命中",
+    "date": "2026/07/23",
+    "weekday": "星期四",
+    "timeSlot": "9:00-11:30",
+    "rawName": "直播模考刷题综合训练",
+    "type": "ambiguous",
+    "reason": "KW_LIVE(直播) + KW_PT(模考) + KW_PR(刷题) 三组全命中 → ≥2 类型 → ambiguous",
+    "note": "验证条件为「≥2 类型命中」而非「恰好 2 类型」"
+  },
+  {
+    "scenario": "T2.3 KW_PT(「考」) + KW_PR(题库) — J6 补充",
+    "date": "2026/07/24",
+    "weekday": "星期五",
+    "timeSlot": "9:00-11:30",
+    "rawName": "「考」题库专项训练",
+    "type": "ambiguous",
+    "reason": "KW_PT(「考」带括号) + KW_PR(题库) 双命中 → ambiguous；验证「题库」属 KW_PR"
+  },
+  {
+    "scenario": "T2.3 KW_LIVE(直播) + KW_PR(习题)",
+    "date": "2026/07/25",
+    "weekday": "星期六",
+    "timeSlot": "9:00-11:30",
+    "rawName": "直播习题训练课",
+    "type": "ambiguous",
+    "reason": "KW_LIVE(直播) + KW_PR(习题) 双组命中 → ambiguous"
+  }
+]

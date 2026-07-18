@@ -1,0 +1,80 @@
+[
+  {
+    "scenario": "J11 核心验证：含「精讲」的纯刷题（无前缀），T2 KW_LIVE 不命中精讲 → 仅 KW_PR 命中 → practice",
+    "date": "2026/07/20",
+    "weekday": "星期一",
+    "timeSlot": "9:00-11:30",
+    "rawName": "精讲+习题训练行测",
+    "cleanName": "精讲+习题训练行测",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "practice",
+    "reason": "「精讲」不属于 T2 KW_LIVE（KW_LIVE 仅「直播」）；命中 KW_PR(习题) 唯一类型 → practice；「精讲」只在 live 类型内 M 系列子判定使用（J11）"
+  },
+  {
+    "scenario": "J11 核心验证：含「精讲」的刷题（无前缀），T2 KW_PR 命中 → practice",
+    "date": "2026/07/21",
+    "weekday": "星期二",
+    "timeSlot": "9:00-11:30",
+    "rawName": "精讲课刷题5000题",
+    "cleanName": "精讲课刷题5000题",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "practice",
+    "reason": "「精讲」不触发 KW_LIVE；「刷题」「5000题」触发 KW_PR → 唯一类型 practice"
+  },
+  {
+    "scenario": "J11 反例：含「精讲」且含「直播」 → KW_LIVE 命中（直播） + KW_PR 可能命中 → ambiguous",
+    "date": "2026/07/22",
+    "weekday": "星期三",
+    "timeSlot": "9:00-11:30",
+    "rawName": "直播精讲+习题训练",
+    "cleanName": "直播精讲+习题训练",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "ambiguous",
+    "reason": "KW_LIVE(直播) + KW_PR(习题) 双命中 → ambiguous（「精讲」不贡献 KW_LIVE；「直播」才是 KW_LIVE）"
+  },
+  {
+    "scenario": "J11 验证：「专项」不属于 T2 KW_LIVE，含「专项」的纯习题 → practice",
+    "date": "2026/07/23",
+    "weekday": "星期四",
+    "timeSlot": "9:00-11:30",
+    "rawName": "专项习题刷题训练",
+    "cleanName": "专项习题刷题训练",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "practice",
+    "reason": "「专项」不属于 T2 KW_LIVE；「习题」「刷题」命中 KW_PR → 唯一类型 practice（专项仅用于 M 系列子判定）"
+  },
+  {
+    "scenario": "J11 验证：「理论」不属于 T2 KW_LIVE，含「理论」的课 → video（无其他关键词）",
+    "date": "2026/07/24",
+    "weekday": "星期五",
+    "timeSlot": "9:00-11:30",
+    "rawName": "理论基础讲解课",
+    "cleanName": "理论基础讲解课",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "video",
+    "reason": "「理论」不属于 T2 KW_LIVE；0 类型关键词命中 → video 默认（T2.5）（理论仅用于 M 系列 M1 子判定）"
+  },
+  {
+    "scenario": "J11 对照：含「直播」（唯一 KW_LIVE），确认 T2 KW_LIVE = 仅「直播」",
+    "date": "2026/07/25",
+    "weekday": "星期六",
+    "timeSlot": "9:00-11:30",
+    "rawName": "直播精讲行测申论",
+    "cleanName": "直播精讲行测申论",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "live",
+    "reason": "「直播」命中 KW_LIVE → 唯一类型 live（T2.4）；「精讲」不贡献 KW_LIVE，不产生额外类型命中"
+  }
+]

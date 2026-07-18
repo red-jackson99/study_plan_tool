@@ -8,3 +8,8 @@ export * from "./vertical-schema.js";
 export * from "./config.js";
 export { parseSchedule, extractLabels } from "./parser.js";
 export { extractPhone } from "./phone.js";
+export { classify } from "./classifier.js";
+export { generateScripts } from "./scripts.js";
+export type { ScriptResult } from "./scripts.js";
+export { groupByScript } from "./group-scripts.js";
+export type { ScriptGroupMap } from "./group-scripts.js";

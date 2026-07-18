@@ -1,8 +1,8 @@
-# Fixtures 清单（M1 基线）
+# Fixtures 清单（M1 基线 + M2 边界补充）
 
 > 目录：`packages/schedule-core/tests/fixtures/`
 > 维护人：qa-engineer
-> 更新日期：2026-07-18
+> 更新日期：2026-07-18（M2 补充 synthetic-09 ~ synthetic-16）
 
 ---
 
@@ -29,6 +29,14 @@
 | `synthetic-06-x-series.xlsx` | `synthetic-06-x-series.expected.json` | X1~X6（J4 优先级） | X1 video+KW_PR、X2 video+模考（优先 X1）、X3 practice+精讲、X4 practice+模考（优先 X3）、X5 practice_test+精讲、X6 practice_test+刷题 |
 | `synthetic-07-new-old-mixed.xlsx` | `synthetic-07-new-old-mixed.expected.json` | V1（新格式判定全分支） | 同一文件 7 种情形：新格式成功、白名单拦截×2、特征词拦截、单【】拦截×2、省考新格式 |
 | `synthetic-08-empty-first-sheet.xlsx` | `synthetic-08-empty-first-sheet.expected.json` | P1 | Sheet1 为空，降级使用 Sheet2，UI 应提示 |
+| （无 xlsx，纯 JSON）| `synthetic-09-t1-priority.expected.json` | T1 优先级 | T1 命中后不进 T2：T1.1（含刷题关键词的 replay）/T1.2（含直播关键词的 practice_test）/T1.3（多类型关键词 live）/T1.4（video）/T1.5（practice），验证 T1 阻止 T2 冲突检测 |
+| （无 xlsx，纯 JSON）| `synthetic-10-t23-combos.expected.json` | T2.3 ≥2 类组合 | 补充 T2.3 未覆盖组合：题】+模考、题/天+小考、5000题+强度检测、三组全命中、「考」+题库、直播+习题 |
+| （无 xlsx，纯 JSON）| `synthetic-11-j6-kao.expected.json` | J6 | 「考」带括号 → KW_PT 命中；普通"考"/"备考"/"考试" → 不命中 → video |
+| （无 xlsx，纯 JSON）| `synthetic-12-m5-dead.expected.json` | M5 弃用（J1 顺序修正） | live 含刷题/练习 → 命中 M4；M5 死规则永不触发；同时验证 M2>M1、M3>M1 |
+| （无 xlsx，纯 JSON）| `synthetic-13-j12-skip.expected.json` | P3/J12 | 含跳过关键词的复合单元格（"休息+刷题"/"不安排+直播"/"知识点巩固-复习行测"）→ 命中即整体跳过 |
+| （无 xlsx，纯 JSON）| `synthetic-14-v1-boundary.expected.json` | V1 边界 | 补充白名单（视频课/刷题/刷题+小考）、特征词（精析/精讲/直播/视频/刷题）、双【】不连续、第 1 个【】为空等旧格式边界；含事业单位新格式正例 |
+| （无 xlsx，纯 JSON）| `synthetic-15-j10-phone-boundary.expected.json` | V3/J10 | 12/16/20 位数字串词边界防误截；10 位不足不匹配；多号取最后（V3 不变）|
+| （无 xlsx，纯 JSON）| `synthetic-16-j11-live-boundary.expected.json` | J11 | 精讲/专项/理论不属于 T2 KW_LIVE：含精讲的纯习题 → practice；含精讲+直播 → ambiguous |
 
 ---
 
@@ -52,14 +60,21 @@ node tests/fixtures/generate-synthetic.mjs
 | P1 | synthetic-08 |
 | P2 | baseline-v1, baseline-v2（验证 6 组 5 行结构定位）|
 | P3 | synthetic-01 |
+| P3/J12（复合跳过）| synthetic-13 |
 | P4 | baseline（A 列"日期"/"时间"行不产生记录）|
 | P5 | synthetic-02 |
 | P6 | baseline（实测序列号 46223→2026/07/20 等）|
-| V1/V2 | synthetic-07（全分支），baseline-v2（实测新旧混存）|
+| V1/V2（主干）| synthetic-07（全分支），baseline-v2（实测新旧混存）|
+| V1/V2（边界补充）| synthetic-14（白名单全 5 项、特征词 7 种、结构边界）|
 | V3 | synthetic-03 |
+| V3/J10（词边界）| synthetic-15 |
 | V4 | synthetic-04（ambiguous 阻止）|
+| T1（优先级）| synthetic-09 |
 | T1 | synthetic-05/06（显式前缀保证类型）|
-| T2 | synthetic-04（多类型冲突）、synthetic-06（单类型命中）|
+| T2 | synthetic-04（多类型冲突 5 种）、synthetic-10（补充 6 种）|
+| T2/J6 | synthetic-11（「考」带括号正反例）|
 | S1–S4 | synthetic-05（话术模板）|
 | M1–M4（J1 顺序）| synthetic-05 |
+| M2>M1/M3>M1/M5 弃用（J1 深度验证）| synthetic-12 |
 | X1–X6（J4 优先级）| synthetic-06 |
+| J11（KW_LIVE = 仅直播）| synthetic-16 |
