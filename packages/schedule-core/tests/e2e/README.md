@@ -1,94 +1,66 @@
-# E2E 快照测试 — 占位骨架（M1）
+# E2E 快照测试
 
-> 状态：**占位，M3 里程碑补充真实快照**
+> 状态：**骨架就位（M3），测试套件 skip 中，等待前端 exportToExcel 函数实现后接入**
 > 维护人：qa-engineer
-> 更新日期：2026-07-18
+> 更新日期：2026-07-18（M3 骨架完成）
 
 ---
 
-## 目录结构规划
+## 目录结构（M3 实际状态）
 
 ```
 tests/e2e/
-├── README.md                          # 本文件（占位说明）
-├── snapshots/                         # M3 补充：导出 xlsx 二进制快照或列值 JSON 快照
-│   ├── baseline-v1.snapshot.json      # v1 基线样例完整转换输出快照
-│   ├── baseline-v2.snapshot.json      # v2 基线样例完整转换输出快照
-│   └── synthetic-*.snapshot.json     # 各合成样例转换输出快照
-└── e2e-pipeline.test.ts              # M3 补充：端到端管线测试（Vitest）
+├── README.md                          # 本文件
+├── read-exported-xlsx.ts              # 读回工具：ExcelJS 读取导出文件 + 规格断言辅助
+├── e2e-pipeline.test.ts              # 端到端管线测试（Vitest，套件 skip 中）
+└── snapshots/
+    ├── README.md                      # 快照更新说明
+    ├── baseline-v1.snapshot.json      # 首次运行自动生成（当前为空）
+    └── baseline-v2.snapshot.json      # 首次运行自动生成（当前为空）
 ```
 
 ---
 
-## 接入点说明（M3 实现时补充）
+## 接入说明（前端实现 exportToExcel 后操作步骤）
 
-### 快照内容
+1. 打开 `e2e-pipeline.test.ts`，找到 TODO 注释（共 3 处）；
+2. 将占位的 `exportToExcel` 替换为真实导出函数（路径待前端确认）；
+3. 在 setup 函数中补充 `parseSchedule` 调用（TODO 标注处）；
+4. 将各 `describe.skip` 改为 `describe`（去掉 `.skip`）；
+5. 运行 `pnpm --filter schedule-core test tests/e2e` — 首次运行会自动生成快照文件；
+6. 检查快照内容是否符合 `baseline-analysis.md` 的期望，若有误则修复导出函数；
+7. 提交快照文件 + 测试通过记录，报告 G3 审计结论。
 
-每个快照记录完整管线输出的 13 列数据（JSON 格式，不含二进制 xlsx），以便：
+## 快照更新方式
 
-- 文本 diff 可读（git 可跟踪变更）；
-- 改规则时显式更新快照（`vitest --update-snapshots`），避免静默回归。
+规则变更后须显式更新快照（防止静默回归）：
 
-快照字段：
+```bash
+# 方式 1：删除快照文件，重新运行自动生成
+del packages\schedule-core\tests\e2e\snapshots\baseline-v1.snapshot.json
 
-```typescript
-interface SnapshotRecord {
-  studentName: string;       // 列 1（来自文件名/学员信息）
-  groupName: string;         // 列 2
-  date: string;              // 列 3，格式 yyyy/mm/dd
-  weekday: string;           // 列 4
-  timeSlot: string;          // 列 5
-  courseName: string;        // 列 6（cleanName）
-  script: string;            // 列 7（督学话术库）
-  status: string;            // 列 8（督学情况）
-  recordId: string;          // 列 9（恒为空）
-  phone: string;             // 列 10
-  examType: string;          // 列 11
-  subject: string;           // 列 12
-  docId: string;             // 列 13（恒为空）
-  // 元数据
-  _type: string;             // 课程类型
-  _specialMode?: string;     // M 系列特殊模式（若有）
-  _crossCover?: string;      // X 系列跨类型覆盖（若有）
-  _ambiguous: boolean;       // 是否转换失败
-}
+# 方式 2：设置环境变量批量更新
+VITEST_UPDATE_SNAPSHOTS=1 pnpm --filter schedule-core test tests/e2e
 ```
 
-### 测试文件结构（e2e-pipeline.test.ts）
+更新快照时须在 git commit message 中注明规则变更原因，确保可追溯。
 
-```typescript
-// M3 里程碑补充实现，此处仅列框架
-import { describe, it, expect } from 'vitest';
+## G3 规格断言说明
 
-describe('端到端管线快照', () => {
-  it('baseline-v1: 旧格式 37 条记录全量比对', async () => {
-    // 1. 读取 fixtures/baseline-v1.xlsx
-    // 2. 调用 parser → classifier → scripts → phone 管线
-    // 3. 与 snapshots/baseline-v1.snapshot.json 做快照比对
-  });
+`read-exported-xlsx.ts` 提供的 `assertExportSpec()` 函数实现了 `G3-导出规格比对基准.md` 中全部 39 条断言：
+- 13 条列名断言（COL-01~13-NAME）
+- 13 条列宽断言（COL-01~13-WIDTH）
+- 4 条单元格属性断言（COL-06-WRAP / DAT-09-EMPTY / DAT-13-EMPTY / DAT-03-DATE）
+- 9 条全局结构断言（C-01~09）
 
-  it('baseline-v2: 新旧混存 37 条，3 条新格式字段正确', async () => {
-    // 重点断言：
-    // - 记录 #1/#3/#4（7/25 Sat 9:00, 14:00; 7/21 Tue 19:00）examType="国考", subject="行测文-言语1"
-    // - cleanName 已剥离前两个标记
-    // - 其余 34 条 examType/subject 为空
-    // - 混存旧格式单元格（【阶段模考】等）不误判
-  });
+在 `e2e-pipeline.test.ts` 套件 A 中一次性调用 `assertExportSpec(result)` 即可完成全部规格比对。
 
-  it('synthetic-04: ambiguous 条目阻止导出', async () => {
-    // 断言所有 5 条记录均为 ambiguous=true
-    // 断言 validateExport() 返回 { blocked: true, ambiguousList: [...] }
-  });
+## 触发时机
 
-  // ... 其余合成样例快照
-});
-```
-
-### 触发时机
-
-- M2 门禁（G2）：单测覆盖率已满足，此 e2e 目录存在但测试为 skip 状态；
-- M3 里程碑：ExcelJS 导出实现后，取消 skip，补充真实快照文件；
-- 规则变更：更新快照文件 + 在 git commit 中注明变更原因。
+- M3 里程碑前：测试 skip 中（骨架就位，仅 SP1 体积测试非 skip）；
+- M3 导出完成：取消 skip，首次运行建立快照；
+- 规则变更：更新快照 + git 注明原因；
+- G3 审计：套件 A + 套件 B + SP1 三项全通过 → G3 通过。
 
 ---
 

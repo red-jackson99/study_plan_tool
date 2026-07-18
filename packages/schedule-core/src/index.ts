@@ -13,3 +13,10 @@ export { generateScripts } from "./scripts.js";
 export type { ScriptResult } from "./scripts.js";
 export { groupByScript } from "./group-scripts.js";
 export type { ScriptGroupMap } from "./group-scripts.js";
+export {
+  buildWorkbook,
+  workbookToBuffer,
+  validateExport,
+  BlockedByAmbiguousError,
+} from "./exporter.js";
+export type { MissingFieldStats, ValidationResult } from "./exporter.js";
