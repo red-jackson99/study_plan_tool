@@ -6,3 +6,4 @@ Thumbs.db
 *.local
 ~$*
 .obsidian/workspace.json
+_chat/
