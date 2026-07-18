@@ -1,0 +1,16 @@
+{
+  "scenario": "P1 Sheet1 空，降级使用 Sheet2",
+  "expectedSheetUsed": "Sheet2",
+  "expectedUIPrompt": "Sheet1 为空，已自动切换到 Sheet2",
+  "expectedRecords": [
+    {
+      "date": "2026/07/20",
+      "weekday": "星期一",
+      "timeSlot": "9:00-11:30",
+      "rawName": "直播：精讲课-行测",
+      "isNewFormat": false,
+      "examType": "",
+      "subject": ""
+    }
+  ]
+}

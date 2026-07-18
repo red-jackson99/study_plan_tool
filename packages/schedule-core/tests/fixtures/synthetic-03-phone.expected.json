@@ -1,0 +1,48 @@
+[
+  {
+    "scenario": "normal",
+    "groupName": "*袁之格-全流程就业服务领航~26届-18221662816",
+    "expectedPhone": "18221662816",
+    "confidence": "normal"
+  },
+  {
+    "scenario": "no-phone",
+    "groupName": "张三-全流程就业服务群",
+    "expectedPhone": "",
+    "confidence": "missing"
+  },
+  {
+    "scenario": "multi-phone",
+    "groupName": "13800138000-张三-联系备用18221662816",
+    "expectedPhone": "18221662816",
+    "confidence": "multi",
+    "note": "多号取最后一个（V3/D10）"
+  },
+  {
+    "scenario": "phone-in-middle",
+    "groupName": "张三13800138000全流程服务群",
+    "expectedPhone": "13800138000",
+    "confidence": "normal"
+  },
+  {
+    "scenario": "invalid-prefix-12",
+    "groupName": "张三-12345678901",
+    "expectedPhone": "",
+    "confidence": "missing",
+    "note": "12 开头不满足 1[3-9]"
+  },
+  {
+    "scenario": "boundary-13",
+    "groupName": "张三-13000000000",
+    "expectedPhone": "13000000000",
+    "confidence": "normal",
+    "note": "13 开头最小合法段"
+  },
+  {
+    "scenario": "boundary-19",
+    "groupName": "张三-19999999999",
+    "expectedPhone": "19999999999",
+    "confidence": "normal",
+    "note": "19 开头最大合法段"
+  }
+]

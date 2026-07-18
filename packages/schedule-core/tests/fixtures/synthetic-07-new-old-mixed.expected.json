@@ -1,0 +1,77 @@
+[
+  {
+    "date": "2026/07/20",
+    "weekday": "星期一",
+    "timeSlot": "9:00-11:30",
+    "rawName": "【国考】【行测文-言语1】【直播课程】【题型精析】-「学」\n-行测-言语理解-1",
+    "isNewFormat": true,
+    "examType": "国考",
+    "subject": "行测文-言语1",
+    "cleanName": "【直播课程】【题型精析】-「学」\n-行测-言语理解-1"
+  },
+  {
+    "date": "2026/07/21",
+    "weekday": "星期二",
+    "timeSlot": "9:00-11:30",
+    "rawName": "【直播课程】【题型精析】-「学」\n-行测-言语理解-2",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【直播课程】【题型精析】-「学」\n-行测-言语理解-2",
+    "reason": "第1个【】=\"直播课程\"命中白名单"
+  },
+  {
+    "date": "2026/07/22",
+    "weekday": "星期三",
+    "timeSlot": "9:00-11:30",
+    "rawName": "【直播回放】【汇总精讲】高频考点",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【直播回放】【汇总精讲】高频考点",
+    "reason": "第1个【】=\"直播回放\"命中白名单"
+  },
+  {
+    "date": "2026/07/23",
+    "weekday": "星期四",
+    "timeSlot": "9:00-11:30",
+    "rawName": "【阶段模考】-「测」\n-强度检测卷①-行测",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【阶段模考】-「测」\n-强度检测卷①-行测",
+    "reason": "单【】起头，不满足双【】连续起头条件"
+  },
+  {
+    "date": "2026/07/24",
+    "weekday": "星期五",
+    "timeSlot": "9:00-11:30",
+    "rawName": "【阶段模考】-「测」\n-强度检测卷①-申论",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【阶段模考】-「测」\n-强度检测卷①-申论",
+    "reason": "同上，单【】"
+  },
+  {
+    "date": "2026/07/25",
+    "weekday": "星期六",
+    "timeSlot": "9:00-11:30",
+    "rawName": "【省考】【行测-数量关系】直播精讲课",
+    "isNewFormat": true,
+    "examType": "省考",
+    "subject": "行测-数量关系",
+    "cleanName": "直播精讲课"
+  },
+  {
+    "date": "2026/07/26",
+    "weekday": "星期日",
+    "timeSlot": "9:00-11:30",
+    "rawName": "【小考阶段】-「测」-数量关系",
+    "isNewFormat": false,
+    "examType": "",
+    "subject": "",
+    "cleanName": "【小考阶段】-「测」-数量关系",
+    "reason": "单【】起头，且第1个【】含\"小考\"特征词（双重拦截）"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "date": "2026/07/20",
+    "rawName": "视频课：5000题刷题计划",
+    "type": "video",
+    "crossCover": "X1",
+    "scriptAs": "practice"
+  },
+  {
+    "date": "2026/07/21",
+    "rawName": "视频课：模考专项+刷题",
+    "type": "video",
+    "crossCover": "X2",
+    "scriptAs": "practice_test",
+    "note": "X2>X1 优先"
+  },
+  {
+    "date": "2026/07/22",
+    "rawName": "刷题：视频精讲讲解",
+    "type": "practice",
+    "crossCover": "X3",
+    "scriptAs": "video"
+  },
+  {
+    "date": "2026/07/23",
+    "rawName": "刷题：精讲+小考",
+    "type": "practice",
+    "crossCover": "X4",
+    "scriptAs": "practice_test",
+    "note": "X4>X3 优先"
+  },
+  {
+    "date": "2026/07/24",
+    "rawName": "刷题+小考：视频精讲",
+    "type": "practice_test",
+    "crossCover": "X5",
+    "scriptAs": "video"
+  },
+  {
+    "date": "2026/07/25",
+    "rawName": "刷题+小考：刷题专项",
+    "type": "practice_test",
+    "crossCover": "X6",
+    "scriptAs": "practice"
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "name": "study-plan-tool",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter converter dev",
+    "build": "pnpm --filter converter build",
+    "test": "pnpm --filter schedule-core test"
+  },
+  "engines": {
+    "node": ">=18",
+    "pnpm": ">=11"
+  }
+}

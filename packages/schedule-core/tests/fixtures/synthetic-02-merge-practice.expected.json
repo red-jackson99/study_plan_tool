@@ -1,0 +1,36 @@
+[
+  {
+    "date": "2026/07/20",
+    "weekday": "星期一",
+    "timeSlot": "9:00-11:30",
+    "rawName": "直播：精讲课-行测",
+    "cleanName": "直播：精讲课-行测",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "live"
+  },
+  {
+    "date": "2026/07/21",
+    "weekday": "星期二",
+    "timeSlot": "19:00-21:30",
+    "rawName": "刷题：5000题申论",
+    "cleanName": "刷题：5000题申论",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "practice",
+    "note": "仅此天无正式课，practice 保留"
+  },
+  {
+    "date": "2026/07/22",
+    "weekday": "星期三",
+    "timeSlot": "9:00-11:30",
+    "rawName": "刷题+小考：综合模考",
+    "cleanName": "刷题+小考：综合模考",
+    "examType": "",
+    "subject": "",
+    "isNewFormat": false,
+    "type": "practice_test"
+  }
+]

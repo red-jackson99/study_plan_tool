@@ -1,0 +1,42 @@
+[
+  {
+    "date": "2026/07/20",
+    "weekday": "星期一",
+    "timeSlot": "9:00-11:30",
+    "rawName": "直播精讲+刷题专项",
+    "type": "ambiguous",
+    "reason": "KW_LIVE+KW_PR 双命中"
+  },
+  {
+    "date": "2026/07/21",
+    "weekday": "星期二",
+    "timeSlot": "9:00-11:30",
+    "rawName": "小考模拟+习题刷题",
+    "type": "ambiguous",
+    "reason": "KW_PT+KW_PR 双命中"
+  },
+  {
+    "date": "2026/07/22",
+    "weekday": "星期三",
+    "timeSlot": "9:00-11:30",
+    "rawName": "强度检测习题精练",
+    "type": "ambiguous",
+    "reason": "KW_PT(强度检测)+KW_PR(习题) 双命中"
+  },
+  {
+    "date": "2026/07/23",
+    "weekday": "星期四",
+    "timeSlot": "9:00-11:30",
+    "rawName": "「考」刷题合集",
+    "type": "ambiguous",
+    "reason": "KW_PT(「考」带括号)+KW_PR(刷题) 双命中（J6 验证）"
+  },
+  {
+    "date": "2026/07/24",
+    "weekday": "星期五",
+    "timeSlot": "9:00-11:30",
+    "rawName": "直播小考讲解",
+    "type": "ambiguous",
+    "reason": "KW_LIVE(直播)+KW_PT(小考) 双命中"
+  }
+]
