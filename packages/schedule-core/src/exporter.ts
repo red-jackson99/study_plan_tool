@@ -83,7 +83,14 @@ export interface MissingFieldStats {
   missingExamType: number;
   /** 科目缺失的记录数 */
   missingSubject: number;
-  /** 是否有任何缺失 */
+  /**
+   * 科目未标准化的记录数（V7 警告）
+   *
+   * 新格式字面 subject 非空但无法归一化到 STANDARD_SUBJECTS 时计入。
+   * 警告级，不阻止导出（保留字面原文，用户可在 Step3 手工修正）。
+   */
+  unstandardizedSubject: number;
+  /** 是否有任何缺失/警告 */
   hasWarning: boolean;
 }
 
@@ -147,15 +154,21 @@ export function validateExport(records: ScheduleRecord[]): ValidationResult {
   let missingPhone = 0;
   let missingExamType = 0;
   let missingSubject = 0;
+  let unstandardizedSubject = 0;
 
   for (const r of records) {
     if (!r.phone) missingPhone++;
     if (!r.examType) missingExamType++;
     if (!r.subject) missingSubject++;
+    // V7 警告：新格式字面 subject 非空但无法归一化（保留原文，警告放行）
+    if (r.subjectUnstandardized) unstandardizedSubject++;
   }
 
   const hasWarning =
-    missingPhone > 0 || missingExamType > 0 || missingSubject > 0;
+    missingPhone > 0 ||
+    missingExamType > 0 ||
+    missingSubject > 0 ||
+    unstandardizedSubject > 0;
 
   return {
     ok: true,
@@ -163,6 +176,7 @@ export function validateExport(records: ScheduleRecord[]): ValidationResult {
       missingPhone,
       missingExamType,
       missingSubject,
+      unstandardizedSubject,
       hasWarning,
     },
   };

@@ -141,13 +141,34 @@ describe("parseSchedule — 旧格式基线（docs/v1/横版.xlsx）", () => {
     );
   });
 
-  it("旧格式所有记录的 examType 和 subject 均为空字符串", () => {
+  it("旧格式所有记录的 examType 均为空字符串（旧格式无第 1 个【】考试类型）", () => {
     const result = parseSchedule(buffer, "测试学员-旧格式班级.xlsx");
     const records = result.student?.records ?? [];
     for (const r of records) {
-      expect(r.examType).toBe("");
-      expect(r.subject).toBe("");
+      expect(r.examType).toBe(""); // 旧格式无考试类型，始终为空
     }
+  });
+
+  it("旧格式所有记录的 isNewFormat 均为 false（V6 只做识别，不改 isNewFormat）", () => {
+    const result = parseSchedule(buffer, "测试学员-旧格式班级.xlsx");
+    const records = result.student?.records ?? [];
+    for (const r of records) {
+      expect(r.isNewFormat).toBe(false);
+    }
+  });
+
+  it("旧格式记录 subject 来自 V6 关键词识别（可能非空，也可能空），subjectUnstandardized 始终 falsy", () => {
+    // V6：旧格式 subject 由 cleanName 关键词识别得来；
+    //   命中 → 标准科目名（非空）；未命中 → 空字符串
+    // V7 未触发（旧格式无字面 subject）→ subjectUnstandardized 始终 falsy
+    const result = parseSchedule(buffer, "测试学员-旧格式班级.xlsx");
+    const records = result.student?.records ?? [];
+    for (const r of records) {
+      expect(r.subjectUnstandardized).toBeFalsy();
+    }
+    console.log(
+      `[v1 旧格式 V6] 识别出 subject 的记录数：${records.filter((r) => r.subject !== "").length}/${records.length}`
+    );
   });
 
   it("日期格式为 yyyy/mm/dd", () => {

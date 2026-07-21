@@ -32,6 +32,8 @@ import {
   isTimeslotCell,
   shouldSkipCell,
   WEEKDAY_MAP,
+  STANDARD_SUBJECTS,
+  SUBJECT_KEYWORD_MAP,
 } from "./config.js";
 import { classify } from "./classifier.js";
 import { generateScripts } from "./scripts.js";
@@ -194,6 +196,72 @@ function serialToDateString(serial: number): string {
   const m = String(parsed.m).padStart(2, "0");
   const d = String(parsed.d).padStart(2, "0");
   return `${y}/${m}/${d}`;
+}
+
+// ----------------------------------------------------------------
+// V6/V7 科目关键词识别与归一化（V6 = 关键词补填，V7 = 字面归一化）
+// 规则依据：docs/v2/需求优化/反馈3-科目识别方案.md
+// ----------------------------------------------------------------
+
+/**
+ * 归一化预处理（V6/V7 共用）
+ *
+ * trim + 全角 ASCII 字母数字转半角 + 英文小写化。
+ * 中文不做繁简/同义转换（宁可漏识别，也不误伤）。
+ */
+function normalizeForMatch(text: string): string {
+  return text
+    .trim()
+    // 全角 ASCII 可打印字符 → 半角（U+FF01–U+FF5E → U+0021–U+007E）
+    .replace(/[！-～]/g, (ch) =>
+      String.fromCharCode(ch.charCodeAt(0) - 0xfee0)
+    )
+    .toLowerCase();
+}
+
+/**
+ * V6：科目为空时，按关键词→标准科目映射识别科目
+ *
+ * 命中规则（J24）：按 keyword 长度降序，`text.includes(keyword)` 命中即止。
+ * 未命中返回空字符串（科目留空，由 validateExport 统计 missingSubject 警告）。
+ *
+ * @param cleanName 剥离前两个【】标记后的课程名（extractLabels 返回）
+ * @returns 标准科目名，未命中时返回 ""
+ */
+function inferSubjectFromKeywords(cleanName: string): string {
+  const t = normalizeForMatch(cleanName);
+  for (const { keyword, subject } of SUBJECT_KEYWORD_MAP) {
+    if (t.includes(normalizeForMatch(keyword))) return subject;
+  }
+  return "";
+}
+
+/**
+ * V7：字面科目归一化到标准清单
+ *
+ * 字面优先（J23）：新格式已有字面 subject 时，只做归一化，不被 cleanName 关键词覆盖。
+ *
+ * 步骤：
+ *   1. 字面已在 STANDARD_SUBJECTS → 直接返回（normalized=true）
+ *   2. 字面不在白名单 → 跑 inferSubjectFromKeywords(raw) 尝试落标准名
+ *      命中 → normalized=true，value=标准名
+ *      未命中 → normalized=false，value=字面原文（保留 + 警告）
+ *
+ * @param raw 字面科目（新格式第 2 个【】内容）
+ * @returns { value: 最终科目, normalized: 是否已归一化 }
+ */
+function normalizeSubject(raw: string): { value: string; normalized: boolean } {
+  // 已在标准白名单，直接通过
+  if (STANDARD_SUBJECTS.includes(raw)) {
+    return { value: raw, normalized: true };
+  }
+  // 尝试通过关键词映射归一化（处理 "行测文-言语1" → "行测文-言语" 类带后缀情形）
+  const hit = inferSubjectFromKeywords(raw);
+  if (hit) {
+    return { value: hit, normalized: true };
+  }
+  // 无法归一化：保留字面原文，normalized=false（调用方负责产生"科目未标准化"警告标记）
+  return { value: raw, normalized: false };
 }
 
 // ----------------------------------------------------------------
@@ -405,8 +473,22 @@ function extractRecords(
         const rawName = rawText;
         const cleanName = labelResult.cleanName;
 
-        // 科目：直接使用 extractLabels 的字面值（新格式取第2个【】内容，旧格式为空）
-        const subject = labelResult.subject;
+        // V6/V7 三段式科目处理（规则：docs/v2/需求优化/反馈3-科目识别方案.md）
+        // 第一段：新格式且字面 subject 非空 → V7 归一化（字面优先，J23）
+        // 第二段：subject 为空 → V6 关键词识别
+        // 第三段：未命中 → subject="" （validateExport 统计 missingSubject 警告）
+        let subject: string;
+        let subjectUnstandardized = false; // V7 未归一化标记（供 validateExport 警告）
+        if (labelResult.isNewFormat && labelResult.subject !== "") {
+          // 第一段：V7 归一化
+          const norm = normalizeSubject(labelResult.subject);
+          subject = norm.value;
+          subjectUnstandardized = !norm.normalized;
+        } else {
+          // 第二段：V6 关键词识别（科目为空，旧格式或新格式第2个【】为空）
+          subject = inferSubjectFromKeywords(cleanName);
+          // 第三段：未命中时 subject="" (由 validateExport missingSubject 警告)
+        }
 
         // M2：调用 classifier 识别课程类型
         const courseType = classify(cleanName);
@@ -438,6 +520,7 @@ function extractRecords(
           ambiguous,
           courseType,
           isNewFormat: labelResult.isNewFormat,
+          subjectUnstandardized: subjectUnstandardized || undefined,
         };
 
         records.push(record);

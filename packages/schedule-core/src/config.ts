@@ -369,6 +369,79 @@ export const STANDARD_SUBJECTS: readonly string[] = [
 ] as const;
 
 // ----------------------------------------------------------------
+// 科目关键词→标准科目映射（V6/V7，45 条，按 keyword 长度降序）
+// 规则依据：docs/v2/需求优化/反馈3-科目识别方案.md 二、映射表全表
+// ----------------------------------------------------------------
+
+/**
+ * 科目关键词→标准科目有序映射（45 条）
+ *
+ * 匹配规则（J24）：
+ *   - 按 keyword 长度降序（最长优先），命中即止，不再继续；
+ *   - "行测" 必须置于所有 2 字关键词最末，作粗兜底；
+ *   - 已照抄方案文件「二、映射表全表」顺序，前端从上到下直接使用。
+ *
+ * 运行时用稳定排序保证长度降序（相同长度保留登记序），
+ * 并确保 "行测"（序 45，最后登记的 2 字项）仍在 2 字组最末。
+ */
+const _SUBJECT_KEYWORD_MAP_RAW: readonly { keyword: string; subject: string }[] = [
+  { keyword: "管理学基本原理", subject: "管理学基本原理" }, // 序 1，长度 7
+  { keyword: "行测文-言语",   subject: "行测文-言语" },    // 序 2，长度 6
+  { keyword: "行测文-判断",   subject: "行测文-判断" },    // 序 3，长度 6
+  { keyword: "行测理-数量",   subject: "行测理-数量" },    // 序 4，长度 6
+  { keyword: "行测理-资料",   subject: "行测理-资料" },    // 序 5，长度 6
+  { keyword: "人力资源管理",  subject: "人力资源管理" },   // 序 6，长度 6
+  { keyword: "公文写作",      subject: "公文写作(写作)" }, // 序 7，长度 4
+  { keyword: "市场营销",      subject: "市场营销" },       // 序 8，长度 4
+  { keyword: "行政管理",      subject: "行政管理" },       // 序 9，长度 4
+  { keyword: "铁路常识",      subject: "铁路常识" },       // 序 10，长度 4
+  { keyword: "政治理论",      subject: "政治理论" },       // 序 11，长度 4
+  { keyword: "计算机类",      subject: "计算机类" },       // 序 12，长度 4
+  { keyword: "人力资源",      subject: "人力资源管理" },   // 序 13，长度 4
+  { keyword: "言语理解",      subject: "行测文-言语" },    // 序 14，长度 4
+  { keyword: "判断推理",      subject: "行测文-判断" },    // 序 15，长度 4
+  { keyword: "数量关系",      subject: "行测理-数量" },    // 序 16，长度 4
+  { keyword: "资料分析",      subject: "行测理-资料" },    // 序 17，长度 4
+  { keyword: "教育基础",      subject: "教基" },           // 序 18，长度 4
+  { keyword: "教育综合",      subject: "教综" },           // 序 19，长度 4
+  { keyword: "计算机",        subject: "计算机类" },       // 序 20，长度 3
+  { keyword: "管理学",        subject: "管理学基本原理" }, // 序 21，长度 3
+  { keyword: "新闻学",        subject: "新闻学" },         // 序 22，长度 3
+  { keyword: "政治",          subject: "政治理论" },       // 序 23，长度 2
+  { keyword: "言语",          subject: "行测文-言语" },    // 序 24，长度 2
+  { keyword: "判断",          subject: "行测文-判断" },    // 序 25，长度 2
+  { keyword: "数量",          subject: "行测理-数量" },    // 序 26，长度 2
+  { keyword: "常识",          subject: "公基-常识" },      // 序 27，长度 2（在"铁路常识"之后）
+  { keyword: "法律",          subject: "公基-法律" },      // 序 28，长度 2
+  { keyword: "申论",          subject: "申论" },           // 序 29，长度 2
+  { keyword: "写作",          subject: "公文写作(写作)" }, // 序 30，长度 2
+  { keyword: "教基",          subject: "教基" },           // 序 31，长度 2
+  { keyword: "教综",          subject: "教综" },           // 序 32，长度 2
+  { keyword: "金融",          subject: "金融" },           // 序 33，长度 2
+  { keyword: "电气",          subject: "电气类" },         // 序 34，长度 2
+  { keyword: "通信",          subject: "通信类" },         // 序 35，长度 2
+  { keyword: "铁路",          subject: "铁路常识" },       // 序 36，长度 2（在"铁路常识"之后）
+  { keyword: "营销",          subject: "市场营销" },       // 序 37，长度 2
+  { keyword: "英语",          subject: "英语" },           // 序 38，长度 2
+  { keyword: "财会",          subject: "财会" },           // 序 39，长度 2（在"会计"之前）
+  { keyword: "职测",          subject: "职测" },           // 序 40，长度 2
+  { keyword: "综应",          subject: "综应" },           // 序 41，长度 2
+  { keyword: "新闻",          subject: "新闻学" },         // 序 42，长度 2
+  { keyword: "会计",          subject: "会计" },           // 序 43，长度 2
+  { keyword: "机械",          subject: "机械" },           // 序 44，长度 2
+  { keyword: "行测",          subject: "行测" },           // 序 45，长度 2，粗兜底（必须最末）
+];
+
+/**
+ * SUBJECT_KEYWORD_MAP — 运行时稳定排序后的有序映射
+ *
+ * 稳定排序：按 keyword 长度降序，相同长度保留原登记顺序（稳定排序），
+ * 保证 "行测"（序 45 最后登记的 2 字项）在所有 2 字组最末。
+ */
+export const SUBJECT_KEYWORD_MAP: readonly { keyword: string; subject: string }[] =
+  [..._SUBJECT_KEYWORD_MAP_RAW].sort((a, b) => b.keyword.length - a.keyword.length);
+
+// ----------------------------------------------------------------
 // X 系列：跨类型覆盖（X1–X6）
 // 规则依据：docs/v2/课表工具-规则决策表.md 四、2 阶段跨类型覆盖
 // 只改话术，不改类型

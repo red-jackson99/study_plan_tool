@@ -83,6 +83,14 @@ export interface ScheduleRecord {
   courseType: CourseType;
   /** 是否新格式（内部标记） */
   isNewFormat: boolean;
+  /**
+   * 科目未标准化标记（V7，内部标记）
+   *
+   * true = 新格式字面 subject 非空，但无法归一化到 STANDARD_SUBJECTS，
+   *        保留字面原文 + validateExport 警告（不阻止导出）。
+   * false / undefined = 未触发 V7 归一化失败（包括科目为空的 V6 路径）。
+   */
+  subjectUnstandardized?: boolean;
 }
 
 // ----------------------------------------------------------------
