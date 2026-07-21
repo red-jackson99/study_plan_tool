@@ -176,24 +176,24 @@ export default function UploadZone({ onFiles, loading }: UploadZoneProps) {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "border-2 border-dashed rounded-lg p-8 text-center transition-colors bg-secondary",
+        "border-2 border-dashed rounded-lg p-8 text-center transition-colors bg-card",
         dragOver
-          ? "border-primary shadow-sm cursor-copy"
-          : "border-border",
+          ? "border-primary bg-primary/5 shadow-sm cursor-copy"
+          : "border-border/60",
         loading && "pointer-events-none opacity-60"
       )}
     >
       {/* 图标 */}
       <div className="flex justify-center mb-4">
         {loading ? (
-          <Loader2 className="w-10 h-10 text-muted-foreground animate-spin" />
+          <Loader2 className="w-12 h-12 text-primary/50 animate-spin" />
         ) : (
-          <Upload className="w-10 h-10 text-muted-foreground" />
+          <Upload className="w-12 h-12 text-primary/50" />
         )}
       </div>
 
       {/* 说明文字 */}
-      <p className="text-sm text-muted-foreground mb-2">
+      <p className="text-sm font-medium text-foreground mb-2">
         {loading
           ? "正在解析文件，请稍候…"
           : "拖拽 .xlsx / .xls 文件或文件夹到这里"}
@@ -220,7 +220,7 @@ export default function UploadZone({ onFiles, loading }: UploadZoneProps) {
       {!loading && (
         <div className="flex justify-center gap-3">
           <Button
-            variant="outline"
+            variant="default"
             size="sm"
             onClick={() => fileInputRef.current?.click()}
             disabled={loading}

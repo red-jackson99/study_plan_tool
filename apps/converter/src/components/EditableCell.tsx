@@ -98,7 +98,7 @@ export default function EditableCell({
       <td
         tabIndex={-1}
         className={cn(
-          "px-3 py-2 text-sm cursor-not-allowed select-none",
+          "px-3 py-1.5 text-sm cursor-not-allowed select-none",
           rowFail
             ? "bg-status-fail-bg text-status-fail-fg"
             : "bg-disabled-bg text-disabled-fg border-disabled-border",
@@ -160,7 +160,7 @@ export default function EditableCell({
     <td
       onClick={handleClick}
       className={cn(
-        "px-3 py-2 text-sm cursor-text transition-colors whitespace-nowrap overflow-hidden",
+        "px-3 py-1.5 text-sm cursor-text transition-colors whitespace-nowrap overflow-hidden",
         cellBg,
         cellText,
         className

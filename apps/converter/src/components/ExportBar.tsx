@@ -104,7 +104,8 @@ export default function ExportBar({
     <>
       <div
         className={cn(
-          "sticky bottom-0 z-10 border-t px-6 py-3 min-h-[56px] flex flex-wrap items-center gap-3 bg-card",
+          /* 若 backdrop-blur 不支持，退回 bg-card */
+          "sticky bottom-0 z-10 border-t border-border/60 px-6 py-3 min-h-[56px] flex flex-wrap items-center gap-3 bg-white/95 backdrop-blur-sm",
           isBlocked && "bg-status-fail-bg border-status-fail-border",
           !isBlocked && hasWarning && "bg-status-warn-bg border-status-warn-border"
         )}

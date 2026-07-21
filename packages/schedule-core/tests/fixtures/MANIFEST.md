@@ -2,7 +2,7 @@
 
 > 目录：`packages/schedule-core/tests/fixtures/`
 > 维护人：qa-engineer
-> 更新日期：2026-07-18（M2 补充 synthetic-09 ~ synthetic-16；M4b 补充 synthetic-17 ~ synthetic-18）
+> 更新日期：2026-07-21（M4d Wave2 补充 synthetic-19：V6/V7 科目识别全场景）
 
 ---
 
@@ -39,6 +39,7 @@
 | （无 xlsx，纯 JSON）| `synthetic-16-j11-live-boundary.expected.json` | J11 | 精讲/专项/理论不属于 T2 KW_LIVE：含精讲的纯习题 → practice；含精讲+直播 → ambiguous |
 | （无 xlsx，纯 JSON）| `synthetic-17-filename-irregular.expected.json` | V-CR9/C3/M4b | 文件名不规范 6 种场景：无 `-`（姓名空）、`-` 开头（姓名空）、手机号在最前（姓名退化）、多 `-`（姓名仍取第一 `-` 前）、纯数字（姓名空+手机号无）、含括号特殊字符（正常切分）；含 Step2 预期行为说明 |
 | （无 xlsx，纯 JSON）| `synthetic-18-groupname-phone-retrigger.expected.json` | V-CR4/V3/J10/C2/M4b | 群名改后手机号重提 9 个场景：无号→有号、有号→无号、单号→多号、多号→单号、中间→末尾、词边界超长数字不误截×2、批量行独立不串扰、Step3 联动重提（C2 决策）|
+| `synthetic-19-subject-kw.xlsx` + `.expected.json` | `synthetic-19-subject-kw.expected.json` | V6/V7/J23/J24/J25 | V6 关键词识别：细分科目命中（行测文-言语/数量关系/判断推理等）/ 短写命中（行政法 / 刑法 / 民法等）/ 粗兜底行测 / V6 未命中留空（J25）/ 5 危险词不误伤 / 裸"资料"(Q1 不落) / 通信类补充；V7 归一化成功（标准科目全集）/ V7 归一化失败（保留原文，BUG-1 场景）；J23 字面优先 / J24 子串冲突防护；共 49 条记录，测试文件：tests/e2e/synthetic-19-subject.test.ts（54 个用例）|
 
 ---
 
@@ -82,3 +83,10 @@ node tests/fixtures/generate-synthetic.mjs
 | J11（KW_LIVE = 仅直播）| synthetic-16 |
 | V-CR9/C3（文件名不规范容错）| synthetic-17 |
 | V-CR4/V3/J10/C2（群名改后手机号重提）| synthetic-18 |
+| V6（关键词识别全场景 + 危险词防护）| synthetic-19 |
+| V7（归一化成功 / 失败保留原文）| synthetic-19 |
+| J23（字面优先）| synthetic-19 |
+| J24（最长优先命中即止 / 子串冲突防护）| synthetic-19 |
+| J25（未命中留空警告放行）| synthetic-19 |
+| Q1（裸"资料"不落）| synthetic-19 |
+| BUG-1 回归（V7 归一化失败警告静默，warnings 死代码）| synthetic-19（S19-F 套件）|

@@ -25,7 +25,7 @@ function renderWithTooltip(ui: React.ReactElement) {
   return render(<TooltipProvider>{ui}</TooltipProvider>);
 }
 
-describe("ResultTable M4d — 列 1/2/6/10 只读、列 7/8/11/12 可编辑（反馈1 J21）", () => {
+describe("ResultTable M4d — 列 1/2/6/9 只读、列 7/8/10/11 可编辑（反馈1 J21 + J28 列序调整）", () => {
   it("列 1（学员姓名）Step3 为只读 td，单击不出现 input（J21）", () => {
     // M4d 反馈1：列 1 schema editable=false，Step3 只读，不进入编辑态
     const record = makeRecord({ studentName: "张三" });
@@ -143,25 +143,29 @@ describe("ResultTable M4d — 列 1/2/6/10 只读、列 7/8/11/12 可编辑（�
     expect(col5?.editable).toBe(false);
   });
 
-  it("列 1/2/6/10 schema editable 为 false（M4d 反馈1 J21，Step3 只读）", () => {
+  it("列 1/2/6/9 schema editable 为 false（M4d 反馈1 J21 + J28 列序调整，Step3 只读）", () => {
+    // J21：Step3 只读列 = 列1学员姓名 / 列2学员群名称 / 列6课程名称 / 列9手机号
+    // J28（schema 2.3.0）：列序调整后，列9=手机号（原列10），列10=考试类型，列11=科目
     const col1 = COLUMNS.find((c) => c.index === 1);
     const col2 = COLUMNS.find((c) => c.index === 2);
     const col6 = COLUMNS.find((c) => c.index === 6);
-    const col10 = COLUMNS.find((c) => c.index === 10);
+    const col9 = COLUMNS.find((c) => c.index === 9);
     expect(col1?.editable).toBe(false);
     expect(col2?.editable).toBe(false);
     expect(col6?.editable).toBe(false);
-    expect(col10?.editable).toBe(false);
+    expect(col9?.editable).toBe(false); // 手机号 Step3 只读（J22）
   });
 
-  it("列 7/8/11/12 schema editable 为 true（Step3 可编辑）", () => {
+  it("列 7/8/10/11 schema editable 为 true（Step3 可编辑，J21 + J28 列序调整）", () => {
+    // J21：Step3 4 列可编辑 = 列7督学话术库 / 列8督学情况 / 列10考试类型 / 列11科目
+    // J28（schema 2.3.0）：列10=考试类型(examType)，列11=科目(subject)
     const col7 = COLUMNS.find((c) => c.index === 7);
     const col8 = COLUMNS.find((c) => c.index === 8);
+    const col10 = COLUMNS.find((c) => c.index === 10);
     const col11 = COLUMNS.find((c) => c.index === 11);
-    const col12 = COLUMNS.find((c) => c.index === 12);
     expect(col7?.editable).toBe(true);
     expect(col8?.editable).toBe(true);
-    expect(col11?.editable).toBe(true);
-    expect(col12?.editable).toBe(true);
+    expect(col10?.editable).toBe(true); // 考试类型（examType）可编辑
+    expect(col11?.editable).toBe(true); // 科目（subject）可编辑
   });
 });

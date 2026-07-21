@@ -28,7 +28,7 @@ rowFail
   : "bg-disabled-bg text-disabled-fg border-disabled-border"
 ```
 
-同时补加 `tabIndex={-1}`，键盘 Tab 不再停留于不可编辑单元格，无障碍行为一并改善。失败行置灰列（列9、13）现在在 `<td>` 层级直接施加 `bg-status-fail-bg`，不再依赖 `<tr>` 背景渗透，CSS 层叠问题根本消除。闭环。
+同时补加 `tabIndex={-1}`，键盘 Tab 不再停留于不可编辑单元格，无障碍行为一并改善。失败行置灰列（列12、13）现在在 `<td>` 层级直接施加 `bg-status-fail-bg`，不再依赖 `<tr>` 背景渗透，CSS 层叠问题根本消除。闭环。
 
 ### VIS-02（P1）— 闭环确认
 
@@ -54,13 +54,13 @@ rowFail
 
 ## 问题清单
 
-### VIS-01【P0 · R-04】失败行置灰列（列9/13）红底被列级灰底覆盖
+### VIS-01【P0 · R-04】失败行置灰列（列12/13）红底被列级灰底覆盖
 
 **问题**
 
-`ResultTable.tsx` 中，失败行（`isAmbiguous = true`）的红底 `bg-status-fail-bg` 设置在 `<tr>` 上，但置灰列（列9学习记录ID、列13文档记录id）经由 `EditableCell` 渲染为 `<td className="... bg-disabled-bg ...">`（见 EditableCell.tsx 第 82 行）。
+`ResultTable.tsx` 中，失败行（`isAmbiguous = true`）的红底 `bg-status-fail-bg` 设置在 `<tr>` 上，但置灰列（列12学习记录ID、列13文档记录id）经由 `EditableCell` 渲染为 `<td className="... bg-disabled-bg ...">`（见 EditableCell.tsx 第 82 行）。
 
-在 CSS 中，`<td>` 的 `background` 始终优先于 `<tr>` 的 `background`——这是浏览器对表格元素的固定层叠规则（`<td>` 是 `<tr>` 的子元素，自身的 `background` 不透明时父级背景不可见）。因此，当行为 ambiguous 失败状态时，置灰列（列9、13）仍然显示灰底 `hsl(220,14%,93%)`，而非规范要求的整行红底，破坏了"失败行整行红底，优先级最高"的视觉规则。
+在 CSS 中，`<td>` 的 `background` 始终优先于 `<tr>` 的 `background`——这是浏览器对表格元素的固定层叠规则（`<td>` 是 `<tr>` 的子元素，自身的 `background` 不透明时父级背景不可见）。因此，当行为 ambiguous 失败状态时，置灰列（列12、13）仍然显示灰底 `hsl(220,14%,93%)`，而非规范要求的整行红底，破坏了"失败行整行红底，优先级最高"的视觉规则。
 
 此外，`EditableCell` 收到 `rowFail={isAmbiguous}` prop，但在 `editable=false`（置灰列）分支中**完全忽略了 `rowFail` prop**（第 78–89 行），导致置灰列在失败行中仍渲染 `bg-disabled-bg`，没有任何针对失败行的背景覆盖逻辑。
 

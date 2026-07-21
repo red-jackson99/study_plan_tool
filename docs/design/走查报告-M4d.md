@@ -211,7 +211,7 @@ className={cn(isAmbiguous && "opacity-70")}
 
 ### R4-5 disabled 列在选中行内保持 `bg-disabled-bg`
 
-**规范**：disabled 列（9/13）在选中行内仍保持 `bg-disabled-bg`，不被行选中色覆盖。
+**规范**：disabled 列（12/13）在选中行内仍保持 `bg-disabled-bg`，不被行选中色覆盖。
 
 **源码（ResultTable.tsx 第 189–198 行）**：DISABLED_FIELDS 分支渲染 `EditableCell` 传 `editable={false}`；`EditableCell.tsx` 第 96–112 行：
 
@@ -298,13 +298,13 @@ if (!editable) {
 
 ## 四、R1 — Step3 只读/可编辑列视觉分层
 
-### R1-1 列 1/2/6/10 不可进入编辑态
+### R1-1 列 1/2/6/9 不可进入编辑态
 
 **核对路径**：`ResultTable.tsx` 对 `!col.editable` 的处理（第 203–239 行）：直接渲染 `<td>`，不使用 `EditableCell`，不响应点击，不产生 Input。
 
-`col.editable` 来自 `vertical-schema.ts`（CLAUDE.md 铁律 2，单一来源）。前端注释明确标注"列 1（学员姓名）/ 列 2（学员群名称）/ 列 6（课程名称）/ 列 10（学员手机号）：M4d 反馈1 改为 editable=false"。源码中非 DISABLED_FIELDS 且 `!col.editable` 的列直接走 `<td>` 渲染（不包裹 EditableCell），无 onClick 处理器 ✓。**判定：通过。**
+`col.editable` 来自 `vertical-schema.ts`（CLAUDE.md 铁律 2，单一来源）。前端注释明确标注"列 1（学员姓名）/ 列 2（学员群名称）/ 列 6（课程名称）/ 列 9（学员手机号）：M4d 反馈1 改为 editable=false"。源码中非 DISABLED_FIELDS 且 `!col.editable` 的列直接走 `<td>` 渲染（不包裹 EditableCell），无 onClick 处理器 ✓。**判定：通过。**
 
-### R1-2 列 1/2/6/10 背景为 `bg-card` 白底
+### R1-2 列 1/2/6/9 背景为 `bg-card` 白底
 
 **源码**：`!col.editable` 且非 courseName 分支（第 227–238 行）：
 ```tsx
@@ -313,23 +313,23 @@ if (!editable) {
   isAmbiguous && "text-status-fail-fg"
 )} ...>
 ```
-不含任何显式背景色类，继承 `<tr>` 的行背景。普通行（非 fail 非 selected）`<tr>` 为 `bg-card hover:bg-editable-hover-bg`。列 1/2/6/10 在普通行下继承 `bg-card`（白底）✓，与列 3/4/5 视觉一致 ✓。**判定：通过。**
+不含任何显式背景色类，继承 `<tr>` 的行背景。普通行（非 fail 非 selected）`<tr>` 为 `bg-card hover:bg-editable-hover-bg`。列 1/2/6/9 在普通行下继承 `bg-card`（白底）✓，与列 3/4/5 视觉一致 ✓。**判定：通过。**
 
-### R1-3 列 1/2/6/10 不显示 `bg-disabled-bg`
+### R1-3 列 1/2/6/9 不显示 `bg-disabled-bg`
 
 只读列不进入 DISABLED_FIELDS（源码第 60 行：`const DISABLED_FIELDS = new Set(["studyRecordId", "docRecordId"])`），不会触发 `bg-disabled-bg` 分支 ✓。"只读"与"置灰禁用"视觉有区别 ✓。**判定：通过。**
 
-### R1-4 列 9/13 仍为置灰态
+### R1-4 列 12/13 仍为置灰态
 
-DISABLED_FIELDS 包含 `studyRecordId`（列9）和 `docRecordId`（列13）✓，走 `EditableCell editable={false}` 分支，渲染 `bg-disabled-bg text-disabled-fg` ✓。**判定：通过。**
+DISABLED_FIELDS 包含 `studyRecordId`（列12）和 `docRecordId`（列13）✓，走 `EditableCell editable={false}` 分支，渲染 `bg-disabled-bg text-disabled-fg` ✓。**判定：通过。**
 
-### R1-5/R1-6 可编辑 4 列（7/8/11/12）表头铅笔图标
+### R1-5/R1-6 可编辑 4 列（7/8/10/11）表头铅笔图标
 
 **源码（ResultTable.tsx 第 62–63 行）**：
 ```tsx
 const EDITABLE_FIELDS = new Set(["script", "status", "examType", "subject"]);
 ```
-对应列 7（script）、列 8（status）、列 11（examType）、列 12（subject） ✓。
+对应列 7（script）、列 8（status）、列 10（examType）、列 11（subject） ✓。
 
 **源码（第 144–149 行）**：
 ```tsx
@@ -344,7 +344,7 @@ const EDITABLE_FIELDS = new Set(["script", "status", "examType", "subject"]);
 
 ### R1-7 可编辑列底色区分
 
-列 7/8/11/12 走 `EditableCell editable={true}` 分支：有值时 `bg-card hover:bg-editable-hover-bg`（v2.3 规范），空值时 `bg-editable-bg`（琥珀黄）✓。与只读列白底（无 hover 变色）有可区分差异 ✓。**判定：通过。**
+列 7/8/10/11 走 `EditableCell editable={true}` 分支：有值时 `bg-card hover:bg-editable-hover-bg`（v2.3 规范），空值时 `bg-editable-bg`（琥珀黄）✓。与只读列白底（无 hover 变色）有可区分差异 ✓。**判定：通过。**
 
 ### R1-8 可编辑列点击可进入 Input
 
@@ -401,7 +401,7 @@ default → bg-card hover:bg-editable-hover-bg
 
 **现状**：`<tr className="bg-selected-row-bg">` + `<td className="bg-disabled-bg">`。CSS 背景不继承，`<td>` 有显式 `background-color`，理论上覆盖 `<tr>` 的行背景。但 Tailwind CSS 的 purge/生成顺序在某些场景（如 Vite HMR）可能导致类优先级与预期不符，需浏览器 DevTools 确认。
 
-**期望**：前端用 DevTools 验证：选中一行，查看该行 disabled 列（列 9 或列 13）的计算样式 `background-color`，应为 `hsl(180 8% 93%)` 而非 `hsl(180 42% 88%)`。若不符，需给 disabled `<td>` 加 `!important` 或提升 specificity（如加 `td.` 前缀 CSS 规则）。
+**期望**：前端用 DevTools 验证：选中一行，查看该行 disabled 列（列 12 或列 13）的计算样式 `background-color`，应为 `hsl(180 8% 93%)` 而非 `hsl(180 42% 88%)`。若不符，需给 disabled `<td>` 加 `!important` 或提升 specificity（如加 `td.` 前缀 CSS 规则）。
 
 **严重度**：P2（视觉偏差，不影响功能；若确认浏览器表现正确则可关闭此问题）。
 
@@ -450,7 +450,7 @@ default → bg-card hover:bg-editable-hover-bg
 | R4-2 | 表头全选 Checkbox 三态（空/半选/勾选）正确切换 | ✅ 通过 |
 | R4-3 | 选中行背景变为 `bg-selected-row-bg`（中淡青，区别于 hover） | ✅ 通过 |
 | R4-4 | fail 行选中后背景保持红底 `bg-status-fail-bg`，不被覆盖 | ✅ 通过 |
-| R4-5 | disabled 列（9/13）在选中行内仍保持 `bg-disabled-bg` | ⚠ P2 待确认（理论正确，需浏览器核验，见 P4-2） |
+| R4-5 | disabled 列（12/13）在选中行内仍保持 `bg-disabled-bg` | ⚠ P2 待确认（理论正确，需浏览器核验，见 P4-2） |
 | R4-6 | 选中 > 0 时，操作栏在 ResultTable 上方出现（"已选 N 行 + 两个 outline 按钮"） | ✅ 通过 |
 | R4-7 | 操作栏文案"已选 N 行"随选中数量实时更新 | ✅ 通过 |
 | R4-8 | 取消全部选中后，操作栏消失（DOM 移除） | ✅ 通过 |
@@ -465,11 +465,11 @@ default → bg-card hover:bg-editable-hover-bg
 
 | 编号 | 内容 | 判定 |
 |------|------|------|
-| R1-1 | 列 1/2/6/10 不可点击进入编辑态（点击无 Input 出现） | ✅ 通过 |
+| R1-1 | 列 1/2/6/9 不可点击进入编辑态（点击无 Input 出现） | ✅ 通过 |
 | R1-2 | 上述 4 列单元格背景为 `bg-card`（白底），与普通只读列 3/4/5 视觉一致 | ✅ 通过 |
 | R1-3 | 上述 4 列不显示 `bg-disabled-bg`（只读与置灰禁用有视觉区分） | ✅ 通过 |
-| R1-4 | 列 9/13 仍为置灰态 `bg-disabled-bg` | ✅ 通过 |
-| R1-5 | 可编辑 4 列（7/8/11/12）表头有铅笔图标 `text-primary opacity-80` | ✅ 通过 |
+| R1-4 | 列 12/13 仍为置灰态 `bg-disabled-bg` | ✅ 通过 |
+| R1-5 | 可编辑 4 列（7/8/10/11）表头有铅笔图标 `text-primary opacity-80` | ✅ 通过 |
 | R1-6 | 铅笔图标颜色为 `text-primary`，无裸色值 | ✅ 通过 |
 | R1-7 | 可编辑列有值时 `bg-card hover:bg-editable-hover-bg`，空值时 `bg-editable-bg` | ✅ 通过 |
 | R1-8 | 点击可编辑列可进入 Input，点击只读列无响应 | ✅ 通过 |

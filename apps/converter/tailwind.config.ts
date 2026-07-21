@@ -127,11 +127,15 @@ const config: Config = {
           fg:     "hsl(var(--course-ambiguous-fg))",
           badge:  "hsl(var(--course-ambiguous-badge))",
         },
+        // 焕新 v1.0 新增：深海青顶栏/步骤条背景色
+        "app-bar": "hsl(var(--app-bar-bg))",
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        // 焕新 v1.0 新增：卡片/表格容器升级用（12px）
+        xl: "calc(var(--radius) + 4px)",
       },
       // v2.1：青调轻阴影（rgba(19,31,35,...) 比纯黑更温和，来自参考设计系统）
       boxShadow: {

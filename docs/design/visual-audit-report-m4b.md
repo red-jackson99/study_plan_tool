@@ -228,14 +228,14 @@ const emptyCount = infos.filter(
 
 ### VIS-M4B-11（P1）ResultTable 列 3–5 只读视觉与可编辑列区分不清晰
 
-**问题**：`ResultTable.tsx` 第 119-131 行，列 3–5（`date/weekday/timeslot`，只读但非 disabled）的单元格仅有 `px-3 py-2 text-sm text-foreground`，与普通只读默认单元格相同，没有底色区分。而可编辑列（列 1/2/6/7/8/10/11/12）在 `EditableCell` 中有 `bg-editable-normal-bg`（有值）或 `bg-editable-bg`（空值）底色。
+**问题**：`ResultTable.tsx` 第 119-131 行，列 3–5（`date/weekday/timeslot`，只读但非 disabled）的单元格仅有 `px-3 py-2 text-sm text-foreground`，与普通只读默认单元格相同，没有底色区分。而可编辑列（列 1/2/6/7/8/9/10/11）在 `EditableCell` 中有 `bg-editable-normal-bg`（有值）或 `bg-editable-bg`（空值）底色。
 
 这意味着：在 Step3 表格中，列 3–5（白底）和可编辑有值列（淡蓝底）的区分依赖 `EditableCell` 的底色——这是正确的，用户能看出哪些可点击编辑。
 
-**但**：只读列 3–5 与置灰列 9/13（`bg-disabled-bg` 灰底）之间的三类区分：
+**但**：只读列 3–5 与置灰列 12/13（`bg-disabled-bg` 灰底）之间的三类区分：
 - 置灰：灰底 + 灰字（不可编辑，导出恒空）
 - 只读不可编辑（3–5）：白底 + 深字（解析派生，不可编辑，有意义内容）
-- 可编辑（1/2/6~8/10~12）：淡蓝底（有值）/ 黄底（空值）
+- 可编辑（1/2/6~8/9~11）：淡蓝底（有值）/ 黄底（空值）
 
 该三类区分在 `EditableCell`（置灰）vs 裸 `<td>`（3–5 只读）vs `EditableCell editable=true`（可编辑）的实现路径上是正确的。
 
@@ -272,7 +272,7 @@ const emptyCount = infos.filter(
 | I-11 群名 onChange 即时触发手机号重提（App.tsx 第 191 行，同步 extractPhone） | 通过 |
 | I-13 批量行独立性（`infos.map` + `idx` 隔离，互不串扰） | 通过 |
 | ResultTable 列 1/2 schema editable=true（COLUMNS 来自 vertical-schema.ts） | 通过（ResultTable.tsx 第 6-8 行注释 + 第 134 行分支） |
-| ResultTable 列 9/13 置灰（DISABLED_FIELDS Set + EditableCell editable=false） | 通过（第 28、108-116 行） |
+| ResultTable 列 12/13 置灰（DISABLED_FIELDS Set + EditableCell editable=false） | 通过（第 28、108-116 行） |
 | ResultTable 失败行整行红底（tr 级 `bg-status-fail-bg`，EditableCell 置灰分支显式继承） | 通过（第 97 行，EditableCell 第 86 行） |
 | ResultTable 话术列 multiline（`whitespace-pre-wrap break-words min-w-[200px]`） | 通过（EditableCell.tsx 第 134 行） |
 | ResultTable editable-empty 单元格 `⚠` 警示图标 | 通过（EditableCell.tsx 第 141 行） |

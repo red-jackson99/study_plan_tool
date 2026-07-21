@@ -136,15 +136,15 @@ export default function StudentCard({
   const selectedCount = selectedRows.size;
 
   return (
-    <div className="rounded-lg border border-border bg-card p-4 shadow-card hover:shadow-card-hover transition-shadow duration-150">
-      {/* 卡片头（白底，v2.4 规范） */}
+    <div className="rounded-xl border border-border/50 bg-card px-4 pt-4 pb-2 shadow-card-hover transition-shadow duration-150">
+      {/* 卡片头 */}
       <div className="flex items-center mb-0">
         <span className="text-base font-semibold text-foreground flex items-center gap-1">
           <Users className="w-4 h-4 text-muted-foreground" />
           {studentName}
         </span>
         {fileName && (
-          <span className="text-xs text-muted-foreground truncate max-w-[200px] ml-2" title={fileName}>
+          <span className="text-xs text-muted-foreground opacity-70 truncate max-w-[200px] ml-2" title={fileName}>
             {fileName}
           </span>
         )}

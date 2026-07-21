@@ -446,31 +446,32 @@ export default function App() {
             </DialogContent>
           </Dialog>
 
-          {/* 页面头（v2.4：青绿渐变 app bar，白字，重新上传按钮白色半透明） */}
-          <header className="bg-app-header px-6 py-4 flex items-center">
-            <h1 className="text-xl font-semibold text-white">
-              课表转换工具
-            </h1>
-            <span className="text-sm text-white/70 ml-3">
-              横版 Excel → 竖版 Excel（13 列）
-            </span>
-            {/* 反馈2：升级为 shadcn Button + RotateCcw 图标 + 二次确认 */}
-            {hasData && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="ml-auto border-white/40 text-white hover:bg-white/15 hover:text-white focus-visible:ring-white/50"
-                onClick={() => setResetConfirmOpen(true)}
-              >
-                <RotateCcw className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                重新上传
-              </Button>
-            )}
+          {/* 页面头（焕新 v1.0：深海青纯色顶栏，步骤条内嵌顶栏下半） */}
+          <header className="bg-app-header px-6 pt-4 pb-0">
+            <div className="flex items-center">
+              <h1 className="text-2xl font-bold text-white">
+                课表转换工具
+              </h1>
+              {/* 反馈2：升级为 shadcn Button + RotateCcw 图标 + 二次确认 */}
+              {hasData && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="ml-auto border-white/40 text-white hover:bg-white/15 hover:text-white focus-visible:ring-white/50"
+                  onClick={() => setResetConfirmOpen(true)}
+                >
+                  <RotateCcw className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                  重新上传
+                </Button>
+              )}
+            </div>
+            {/* 步骤指示器移入顶栏下半（焕新 v1.0） */}
+            <div className="px-6 py-3 border-t border-white/10">
+              <WizardStepper statuses={wizardStatuses} />
+            </div>
           </header>
 
           <main className="px-6 py-8 pb-24 max-w-screen-2xl mx-auto space-y-6">
-            {/* 步骤指示器（始终显示） */}
-            <WizardStepper statuses={wizardStatuses} />
 
             {/* ── 区1：上传横版 Excel（始终渲染） ── */}
             <section aria-label="上传横版 Excel">

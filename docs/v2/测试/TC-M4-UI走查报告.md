@@ -24,7 +24,7 @@
 **核对方式**：静态代码 + 组件测试
 
 **代码证据**：
-- `packages/schedule-core/src/vertical-schema.ts`：`COLUMNS` 数组共 13 条，`index: 1` 的条目 `name: "学员姓名"`，`index: 9` 为 `学习记录ID`（`editable: false`），`index: 13` 为 `文档记录id`（`editable: false`）。编译期断言 `const _assertColumnCount: 13 = COLUMN_COUNT as 13` 确保列数不会悄悄变化。
+- `packages/schedule-core/src/vertical-schema.ts`：`COLUMNS` 数组共 13 条，`index: 1` 的条目 `name: "学员姓名"`，`index: 12` 为 `学习记录ID`（`editable: false`），`index: 13` 为 `文档记录id`（`editable: false`）。编译期断言 `const _assertColumnCount: 13 = COLUMN_COUNT as 13` 确保列数不会悄悄变化。
 - `apps/converter/src/components/ResultTable.tsx`：表头通过 `COLUMNS.map()` 渲染，无本地列定义副本（遵守铁律 2），列序完全由 `vertical-schema.ts` 决定。
 - 组件测试 `ResultTable.test.tsx`：`it("渲染 13 列表头")` 检查了"学员姓名""学员手机号""学习记录ID""文档记录id""考试类型""科目"等关键列名均在 DOM 中。
 
@@ -32,18 +32,18 @@
 
 ---
 
-### P0-2/P0-3：RT-02/RT-03 列 9（学习记录ID）/ 列 13（文档记录id）置灰不可编辑
+### P0-2/P0-3：RT-02/RT-03 列 12（学习记录ID）/ 列 13（文档记录id）置灰不可编辑
 
 **核对方式**：静态代码 + 组件测试
 
 **代码证据**：
-- `vertical-schema.ts`：列 9 `editable: false`；列 13 `editable: false`。
+- `vertical-schema.ts`：列 12 `editable: false`；列 13 `editable: false`。
 - `ResultTable.tsx`：判断 `if (!col.editable)` 渲染 `<EditableCell editable={false} />`。
 - `EditableCell.tsx`：`if (!editable)` 分支返回带 `bg-disabled-bg text-disabled-fg cursor-not-allowed select-none aria-disabled="true"` 的 `<td>`；无 `onClick` 注册，点击不触发编辑态；无 Tooltip 包裹。
 - 组件测试 `EditableCell.test.tsx`：
   - `it("disabled 列不可编辑，有灰底样式")` 验证 `aria-disabled="true"` + `bg-disabled-bg` 类名存在；
   - `it("disabled 列忽略点击，不进入编辑态")` 验证点击后不出现 `textbox`。
-- 组件测试 `ResultTable.test.tsx`：`it("学习记录ID 和文档记录id 列置灰（aria-disabled）")` 逐行统计 `aria-disabled="true"` 的 `<td>`，断言每行恰好 2 个，与列 9/13 的数量一致。
+- 组件测试 `ResultTable.test.tsx`：`it("学习记录ID 和文档记录id 列置灰（aria-disabled）")` 逐行统计 `aria-disabled="true"` 的 `<td>`，断言每行恰好 2 个，与列 12/13 的数量一致。
 
 **结论：通过**
 
@@ -148,7 +148,7 @@
 | ID | 标题 | 判定 | 依据摘要 | 结论 |
 |----|------|------|---------|------|
 | RT-01 | 13 列全部展示，列序正确 | T+C | 见 P0-1 | **通过** |
-| RT-02 | 列 9 置灰不可编辑 | T+C | 见 P0-2 | **通过** |
+| RT-02 | 列 12 置灰不可编辑 | T+C | 见 P0-2 | **通过** |
 | RT-03 | 列 13 置灰不可编辑 | T+C | 见 P0-3 | **通过** |
 | RT-04 | 置灰列与可编辑空值列视觉区分 | C | `EditableCell.tsx`：disabled 分支 `bg-disabled-bg`；editable-empty 分支 `bg-editable-bg`；两个 Token 在 theme-tokens.md 中定义为不同色（灰 vs 琥珀黄）。代码路径正确，颜色由 CSS 变量决定 | **通过** |
 | RT-05 | 可编辑列（有值）editable-normal 状态 | T | `EditableCell.test.tsx`：`it("可编辑有值时显示值并带淡蓝底")` 断言 `bg-editable-normal-bg` | **通过** |
@@ -163,7 +163,7 @@
 | RT-14 | 表格横向滚动 | C | `ResultTable.tsx`：外层容器 `overflow-x-auto rounded-lg border border-border`，13 列宽度超出视口时触发横滚 | **通过** |
 | RT-15 | 话术列内容自动换行 | C | `EditableCell.tsx`：`multiline` 为 true 时 `whitespace-pre-wrap break-words min-w-[200px]`；`ResultTable.tsx` 对 `col.field === "script"` 传 `multiline={true}` | **通过** |
 | RT-16 | 数据行无斑马纹 | C | `ResultTable.tsx`：数据行统一 `bg-card`，无奇偶行区分逻辑 | **通过** |
-| RT-17 | 列宽基本符合规范 | C | `ResultTable.tsx` 表头使用 `style={{ minWidth: Math.max(col.width * 7, 60)px }}`，与 PRD 列宽比例吻合（话术列 80wch 最宽，ID 列 12wch 最窄）。像素级精度须人工目视核对 | **通过（像素级精度留 M5 确认）** |
+| RT-17 | 列宽基本符合规范 | C | `ResultTable.tsx` 表头使用 `style={{ minWidth: Math.max(col.width * 7, 60)px }}`，与 PRD 列宽比例吻合（话术列 80wch 最宽，学习记录ID/文档记录id 列 12wch 最窄）。像素级精度须人工目视核对 | **通过（像素级精度留 M5 确认）** |
 
 ---
 
@@ -252,7 +252,7 @@
 | P0 项 | 走查用例 | 结论 |
 |-------|---------|------|
 | 13 列列序与第 1 列学员姓名 | RT-01 | **通过** |
-| 列 9 置灰不可编辑 | RT-02 | **通过** |
+| 列 12 置灰不可编辑 | RT-02 | **通过** |
 | 列 13 置灰不可编辑 | RT-03 | **通过** |
 | ambiguous 行整行红底 | RT-07 | **通过** |
 | ambiguous 阻止导出无绕过 | EB-01 | **通过** |
@@ -269,7 +269,7 @@
 | GAP-02 | P3 | `StudentCard.tsx` 失败/缺失 Badge 使用内联 `style` 而非 Tailwind 语义类 | VC-01 | **已修复**：改为 `bg-status-fail-badge` / `bg-status-warn-badge` 语义类 |
 | GAP-03 | P2 | 批量填写 Dialog 中留空字段会将现有值覆盖为空字符串 | SC-07 | **已修复**：空值返回 `undefined`，`App.handleBulkFill` 跳过 undefined 字段；新增 3 条测试覆盖 |
 | GAP-04 | P2 | v1 需求 3.3 的"编辑督学话术"独立按钮及全局局部编辑态未实现 | GB-01/GB-02 | **产品裁决闭环**：接受常态可编辑方案（J18，PRD 3.6 已更新） |
-| GAP-05 | P3 | 置灰列单元格（列 9/13）未设 `tabIndex=-1`，可能仍在 Tab 焦点顺序中 | VC-04 | **已修复**：`EditableCell` disabled 分支加 `tabIndex={-1}`；新增测试覆盖 |
+| GAP-05 | P3 | 置灰列单元格（列 12/13）未设 `tabIndex=-1`，可能仍在 Tab 焦点顺序中 | VC-04 | **已修复**：`EditableCell` disabled 分支加 `tabIndex={-1}`；新增测试覆盖 |
 
 ---
 
@@ -325,7 +325,7 @@
 
 **修复方式**：`EditableCell.tsx` disabled 分支的 `<td>` 新增 `tabIndex={-1}`，使其脱离 Tab 自然焦点顺序。
 
-**附加修复（VIS-01，走查报告初版未捕获，前端主动发现并修复）**：失败行（`rowFail=true`）中的置灰列（列 9/13）原先显示灰底（`bg-disabled-bg`），与整行红底不一致。修复后：`!editable` 分支内用 `rowFail` 判断，`rowFail=true` 时用 `bg-status-fail-bg text-status-fail-fg`，`rowFail=false` 时才用灰底，整行颜色统一。
+**附加修复（VIS-01，走查报告初版未捕获，前端主动发现并修复）**：失败行（`rowFail=true`）中的置灰列（列 12/13）原先显示灰底（`bg-disabled-bg`），与整行红底不一致。修复后：`!editable` 分支内用 `rowFail` 判断，`rowFail=true` 时用 `bg-status-fail-bg text-status-fail-fg`，`rowFail=false` 时才用灰底，整行颜色统一。
 
 **新增测试（2 条，`EditableCell.test.tsx`）**：
 - `it("VIS-01 失败行的置灰列用红底（status-fail-bg），而非灰底（disabled-bg）")`：断言 `bg-status-fail-bg` 存在，`bg-disabled-bg` 不存在

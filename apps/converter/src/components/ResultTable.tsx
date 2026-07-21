@@ -118,7 +118,7 @@ export default function ResultTable({
   const someSelected = selectedCount > 0 && !allSelected;
 
   return (
-    <div className="rounded-lg border border-border overflow-hidden">
+    <div className="rounded-xl border border-border overflow-hidden">
       <div className="overflow-x-auto">
       <table className="w-full text-sm">
         {/* 表头 */}
@@ -171,7 +171,7 @@ export default function ResultTable({
               >
                 {/* 反馈4：checkbox 纯 UI 列 */}
                 {hasSelection && (
-                  <td className="px-3 py-2 w-10 text-center">
+                  <td className="px-3 py-1.5 w-10 text-center">
                     <Checkbox
                       checked={isSelected}
                       onCheckedChange={(val) => onRowSelectChange?.(rowIdx, val === true)}
@@ -207,7 +207,7 @@ export default function ResultTable({
                         <td
                           key={col.index}
                           className={cn(
-                            "px-3 py-2 text-sm text-foreground whitespace-nowrap overflow-hidden",
+                            "px-3 py-1.5 text-sm text-foreground whitespace-nowrap overflow-hidden",
                             isAmbiguous && "text-status-fail-fg"
                           )}
                           style={{ minWidth: "160px" }}
@@ -228,7 +228,7 @@ export default function ResultTable({
                       <td
                         key={col.index}
                         className={cn(
-                          "px-3 py-2 text-sm text-foreground whitespace-nowrap",
+                          "px-3 py-1.5 text-sm text-foreground whitespace-nowrap",
                           isAmbiguous && "text-status-fail-fg"
                         )}
                         title={value}

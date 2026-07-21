@@ -4,11 +4,13 @@
  * 接口：statuses: [StepStatus, StepStatus, StepStatus]
  *   每步独立 done / active / todo 三态，由外部根据数据自动计算，不可点击。
  *
- * 视觉规范（component-visual-spec.md v1.1 Stepper 追加）：
- *   - done：bg-primary 青绿实心圆 + 勾号 + muted 标签（design.md 7.2 v2.0）
- *   - active：bg-primary 青绿实心圆 + 数字 + font-medium 前景字 + ring
- *   - todo：bg-card 空心白圆 + 数字 + muted 字
- *   - 连接线：前一步 done → bg-primary 青绿，否则 bg-border 淡青灰
+ * 视觉规范（焕新 v1.0：步骤条移入深海青顶栏，全部改为白色系）：
+ *   - done：bg-white/90 白底圆 + text-app-bar 深海青勾号 + text-white/60 标签
+ *   - active：bg-white/20 半透明白底 + text-white 数字 + ring-2 ring-white/60 光晕 + text-white font-semibold 标签
+ *   - todo：bg-transparent border-white/30 描边圆 + text-white/40 数字 + text-white/40 标签
+ *   - 连接线 done → bg-white/70，todo → bg-white/25
+ *
+ * 注意：无需 dark: 前缀，顶栏在明亮/暗色两套模式下均为深色背景，白色系可读性已核验（见设计方案 7.2）。
  */
 
 import React from "react";
@@ -29,7 +31,7 @@ interface WizardStepperProps {
 
 export default function WizardStepper({ statuses }: WizardStepperProps) {
   return (
-    <nav aria-label="向导步骤" className="flex items-center gap-0 mb-6">
+    <nav aria-label="向导步骤" className="flex items-center gap-0">
       {STEPS.map((step, i) => {
         const status = statuses[i];
         const isDone = status === "done";
@@ -43,9 +45,9 @@ export default function WizardStepper({ statuses }: WizardStepperProps) {
               <div
                 className={cn(
                   "w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-colors",
-                  isDone && "bg-primary border-primary text-primary-foreground",
-                  isCurrent && "bg-primary border-primary text-primary-foreground",
-                  status === "todo" && "bg-card border-border text-muted-foreground"
+                  isDone && "bg-white/90 border-transparent text-app-bar",
+                  isCurrent && "bg-white/20 border-white/30 text-white ring-2 ring-white/60 ring-offset-0",
+                  status === "todo" && "bg-transparent border-white/30 text-white/40"
                 )}
                 aria-current={isCurrent ? "step" : undefined}
               >
@@ -59,9 +61,9 @@ export default function WizardStepper({ statuses }: WizardStepperProps) {
               <span
                 className={cn(
                   "text-xs whitespace-nowrap",
-                  isDone && "text-muted-foreground",
-                  isCurrent && "text-foreground font-medium",
-                  status === "todo" && "text-muted-foreground"
+                  isDone && "text-white/60",
+                  isCurrent && "text-white font-semibold",
+                  status === "todo" && "text-white/40"
                 )}
               >
                 {step.label}
@@ -73,7 +75,7 @@ export default function WizardStepper({ statuses }: WizardStepperProps) {
               <div
                 className={cn(
                   "flex-1 h-0.5 mb-5 mx-1 transition-colors",
-                  isDone ? "bg-primary" : "bg-border"
+                  isDone ? "bg-white/70" : "bg-white/25"
                 )}
                 aria-hidden
               />
