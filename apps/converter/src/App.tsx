@@ -446,29 +446,27 @@ export default function App() {
             </DialogContent>
           </Dialog>
 
-          {/* 页面头（焕新 v1.0：深海青纯色顶栏，步骤条内嵌顶栏下半） */}
-          <header className="bg-app-header px-6 pt-4 pb-0">
-            <div className="flex items-center">
-              <h1 className="text-2xl font-bold text-white">
-                课表转换工具
-              </h1>
-              {/* 反馈2：升级为 shadcn Button + RotateCcw 图标 + 二次确认 */}
-              {hasData && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="ml-auto border-white/40 text-white hover:bg-white/15 hover:text-white focus-visible:ring-white/50"
-                  onClick={() => setResetConfirmOpen(true)}
-                >
-                  <RotateCcw className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                  重新上传
-                </Button>
-              )}
-            </div>
-            {/* 步骤指示器移入顶栏下半（焕新 v1.0） */}
-            <div className="px-6 py-3 border-t border-white/10">
+          {/* 页面头（v2.5：品牌青单行顶栏，sticky 置顶，步骤条在标题右侧） */}
+          <header className="bg-app-header sticky top-0 z-40 flex items-center gap-4 px-6 py-3">
+            <h1 className="text-2xl font-bold text-white shrink-0">
+              课表转换工具
+            </h1>
+            {/* 步骤条居中右推（ml-auto 推到右侧区域） */}
+            <div className="ml-auto">
               <WizardStepper statuses={wizardStatuses} />
             </div>
+            {/* 重新上传按钮（步骤条右侧最末） */}
+            {hasData && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="shrink-0 bg-transparent border-white/50 text-white hover:bg-white/15 hover:text-white focus-visible:ring-white/50"
+                onClick={() => setResetConfirmOpen(true)}
+              >
+                <RotateCcw className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                重新上传
+              </Button>
+            )}
           </header>
 
           <main className="px-6 py-8 pb-24 max-w-screen-2xl mx-auto space-y-6">

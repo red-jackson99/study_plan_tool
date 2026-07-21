@@ -158,7 +158,8 @@ export default function ResultTable({
           {records.map((record, rowIdx) => {
             const isAmbiguous = record.ambiguous;
             const isSelected = selectedRows?.has(rowIdx) ?? false;
-            // 行态优先级：fail 红 > 选中青 > warn 黄 > default（R4 / 设计规范 3.4）
+            // 行态优先级：fail 红 > 选中青 > 默认白（用户要求去掉 warn 整行黄底）
+            // 字段级缺失仍由 EditableCell 格子边框 + ExportBar 汇总提示，不做行级染色
             const rowBg = isAmbiguous
               ? "bg-status-fail-bg"
               : isSelected

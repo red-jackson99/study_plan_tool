@@ -127,8 +127,10 @@ const config: Config = {
           fg:     "hsl(var(--course-ambiguous-fg))",
           badge:  "hsl(var(--course-ambiguous-badge))",
         },
-        // 焕新 v1.0 新增：深海青顶栏/步骤条背景色
+        // 焕新 v1.0 新增：顶栏/步骤条背景色（v2.5 改为品牌青）
         "app-bar": "hsl(var(--app-bar-bg))",
+        // v2.5 新增：白底 chip 上的深色强对比文字（对白底对比 ≈7:1，满足 4.5:1）
+        "app-bar-fg": "hsl(var(--app-bar-fg-strong))",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -152,7 +154,11 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // P4-3 修复：注册 tailwindcss-animate，使 animate-in slide-in-from-top-1 等类生效
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require("tailwindcss-animate"),
+  ],
 };
 
 export default config;

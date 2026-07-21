@@ -215,7 +215,7 @@ export default function StudentCard({
 
       {/* 反馈4：行多选操作栏（selectedCount > 0 时出现） */}
       {selectedCount > 0 && (
-        <div className="mb-2 px-4 py-2 bg-secondary border border-border rounded-md flex items-center justify-between gap-4 transition-all duration-150">
+        <div className="mb-2 px-4 py-2 bg-secondary border border-border rounded-md flex items-center justify-between gap-4 animate-in slide-in-from-top-1 duration-150">
           <span className="text-sm font-medium text-secondary-foreground">
             已选 {selectedCount} 行
           </span>

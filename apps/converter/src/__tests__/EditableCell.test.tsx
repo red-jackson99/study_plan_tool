@@ -1,13 +1,13 @@
 /**
- * EditableCell — 单元格组件单测（v2.3 更新：有值格改白底 bg-card + hover:bg-editable-hover-bg）
+ * EditableCell — 单元格组件单测（v2.5 更新：空值格改白底 bg-card + 琥珀黄边框）
  *
  * 覆盖：
  * - disabled 列灰底
- * - 可编辑有值：白底 bg-card（不再是 bg-editable-normal-bg）+ hover:bg-editable-hover-bg
- * - 可编辑空值：黄底 bg-editable-bg，hover 不变
+ * - 可编辑有值：白底 bg-card + hover:bg-editable-hover-bg
+ * - 可编辑空值：白底 bg-card + 琥珀黄边框 border-editable-border（v2.5：去掉黄底）
  * - 展示态无 whitespace-pre-wrap（单行截断）
  * - multiline 编辑态用 Textarea
- * - rowFail 行不叠加黄底
+ * - rowFail 行不叠加底色
  */
 
 import React from "react";
@@ -59,18 +59,22 @@ describe("EditableCell", () => {
     expect(cell.className).not.toContain("whitespace-pre-wrap");
   });
 
-  it("可编辑空值时显示提示符号并带黄底", () => {
+  it("可编辑空值时显示提示符号，白底 + 琥珀黄边框（v2.5：去掉黄底）", () => {
     wrap(<EditableCell value="" editable={true} />);
     const cell = screen.getByRole("cell");
-    expect(cell.className).toMatch(/bg-editable-bg/);
-    // 空值时显示 ⚠ 提示
+    // v2.5：白底（不再是黄底）
+    expect(cell.className).not.toMatch(/bg-editable-bg/);
+    expect(cell.className).toMatch(/bg-card/);
+    // 保留琥珀黄边框传递"待填写"语义
+    expect(cell.className).toContain("border-editable-border");
+    // 空值时仍显示 ⚠ 提示
     expect(cell.textContent).toContain("⚠");
   });
 
-  it("可编辑空值时不含 hover:bg-editable-hover-bg（空值格 hover 不变色）", () => {
+  it("可编辑空值时含 hover:bg-editable-hover-bg（v2.5 空值格也有 hover 变色）", () => {
     wrap(<EditableCell value="" editable={true} />);
     const cell = screen.getByRole("cell");
-    expect(cell.className).not.toContain("hover:bg-editable-hover-bg");
+    expect(cell.className).toContain("hover:bg-editable-hover-bg");
   });
 
   it("单击进入编辑态，显示 input", () => {
@@ -121,11 +125,12 @@ describe("EditableCell", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("rowFail=true 时继承红底相关 class，不叠加黄底", () => {
+  it("rowFail=true 时继承行级红底，不叠加 bg-card 或 bg-editable-bg", () => {
     wrap(<EditableCell value="" editable={true} rowFail={true} />);
     const cell = screen.getByRole("cell");
-    // rowFail 行：不加 editable-bg（黄底）
+    // rowFail 行：cellBg 为空，不叠加 bg-card 或 bg-editable-bg
     expect(cell.className).not.toMatch(/bg-editable-bg/);
+    expect(cell.className).not.toMatch(/bg-card/);
   });
 
   it("disabled 列忽略点击，不进入编辑态", () => {

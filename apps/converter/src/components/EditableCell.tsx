@@ -1,9 +1,10 @@
 /**
  * EditableCell — 可编辑单元格子组件
  *
- * 四态视觉状态（v2.3 规范）：
+ * 四态视觉状态（v2.5 规范）：
  *   - disabled：学习记录ID / 文档记录id，灰底不可点击
- *   - editable-empty：可编辑但值为空（解析失败），黄底 + Tooltip，hover 不变色
+ *   - editable-empty：可编辑但值为空（解析失败），白底 bg-card + 琥珀黄边框 border-editable-border
+ *                     + ⚠ 标记，hover:bg-editable-hover-bg（极淡浅青）
  *   - editable-normal（有值）：白底 bg-card，hover 时 bg-editable-hover-bg（极淡浅青）
  *   - editing：输入态，白底 Input
  *
@@ -12,6 +13,9 @@
  *
  * v2.3 变更：有值可编辑格底色从 bg-editable-normal-bg（淡青）改为 bg-card（白）
  *            并新增 hover:bg-editable-hover-bg（极淡浅青），空值格 hover 不变。
+ * v2.5 变更：空值格底色从 bg-editable-bg（琥珀黄）改为 bg-card（白）
+ *            保留 border border-editable-border（琥珀黄边框）和 ⚠ 标记传递可编辑语义
+ *            空值格增加 hover:bg-editable-hover-bg（极淡浅青，传递"可点击"语义）
  */
 
 import React, { useState, useRef, useCallback } from "react";
@@ -141,14 +145,17 @@ export default function EditableCell({
     );
   }
 
-  // 展示态（v2.3：所有列一律单行截断，禁止折行）
-  // rowFail 行整行已有红底，可编辑单元格继承行底（不叠加黄底）
-  // 有值可编辑格：白底 bg-card + hover 极淡浅青；空值格：黄底，hover 不变
+  // 展示态（v2.5：所有列一律单行截断，禁止折行）
+  // rowFail 行整行已有红底，可编辑单元格继承行底（不叠加其他底色）
+  // 有值/空值可编辑格：均为白底 bg-card + hover 极淡浅青
+  // 空值格额外加琥珀黄边框传递"待填写"语义
   const cellBg = rowFail
     ? "" // 继承行级红底，不叠加任何 hover 变色
-    : isEmpty
-    ? "bg-editable-bg" // 空值：琥珀黄，hover 不变（警告语义不可被 hover 覆盖）
-    : "bg-card hover:bg-editable-hover-bg"; // 有值：白底 + hover 极淡浅青
+    : "bg-card hover:bg-editable-hover-bg"; // 有值/空值：白底 + hover 极淡浅青
+
+  const cellBorder = !rowFail && isEmpty
+    ? "border border-editable-border" // 空值：琥珀黄边框提示需填写
+    : "";
 
   const cellText = rowFail
     ? "text-status-fail-fg"
@@ -162,6 +169,7 @@ export default function EditableCell({
       className={cn(
         "px-3 py-1.5 text-sm cursor-text transition-colors whitespace-nowrap overflow-hidden",
         cellBg,
+        cellBorder,
         cellText,
         className
       )}
