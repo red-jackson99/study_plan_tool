@@ -449,7 +449,7 @@ export default function App() {
           {/* 页面头（v2.5：品牌青单行顶栏，sticky 置顶，步骤条在标题右侧） */}
           <header className="bg-app-header sticky top-0 z-40 flex items-center gap-4 px-6 py-3">
             <h1 className="text-2xl font-bold text-white shrink-0">
-              课表转换工具
+              横竖课表转换工具
             </h1>
             {/* 步骤条居中右推（ml-auto 推到右侧区域） */}
             <div className="ml-auto">
