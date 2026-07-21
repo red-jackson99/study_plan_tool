@@ -2,7 +2,7 @@
 
 > 版本：v1.0  日期：2026-07-18
 > 作者：ui-designer
-> 面向：frontend-prototyper（M4 落地到 `apps/converter/src/index.css`）
+> 面向：frontend-engineer（M4 落地到 `apps/converter/src/index.css`）
 
 ---
 

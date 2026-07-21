@@ -60,7 +60,7 @@ pnpm --filter converter build                           # 产出单文件 dist/�
 | ------------------------ | ------------------------------------------------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------ |
 | 产品 `product-manager`     | 需求/PRD/规则决策表维护、歧义裁决（实现中的新歧义按 J 系列格式登记并定默认值）、验收标准、变更管理                       | PRD、规则决策表、验收清单、决议记录        | `docs/v2/**`（**除 `docs/v2/测试/`，归测试**）                                                                             |
 | 设计 `ui-designer`         | shadcn/Tailwind 主题 token 定义（CSS 变量）、组件视觉规范（可编辑高亮/置灰/失败红色等状态色）、视觉走查 | 设计规范与走查报告                  | `docs/design/**`（只出规范和报告，不改代码，由前端落地）                                                             |
-| 前端 `frontend-prototyper` | schedule-core 与 converter 全部实现（M1–M5）、单元测试（随实现写）、spike SP1–SP3     | 代码、单测、单文件构建产物              | 根配置、`packages/**`、`apps/**`（除 QA 名下的 tests 子目录）                                                  |
+| 前端 `frontend-engineer` | schedule-core 与 converter 全部实现（M1–M5）、单元测试（随实现写）、spike SP1–SP3     | 代码、单测、单文件构建产物              | 根配置、`packages/**`、`apps/**`（除 QA 名下的 tests 子目录）                                                  |
 | 测试 `qa-engineer`         | 测试用例设计（按规则决策表逐分支）、fixtures 与合成样例、端到端快照与验收测试、bug 记录、测试报告            | 用例设计、fixtures、验收/快照测试、测试报告 | `packages/schedule-core/tests/fixtures/**`、`packages/schedule-core/tests/e2e/**`、`docs/v2/测试/**` |
 
 跨代理不直接对话：信息通过上表产出物文档交接；bug 由测试记录在 `docs/v2/测试/` 下，由主会话转派前端修复。

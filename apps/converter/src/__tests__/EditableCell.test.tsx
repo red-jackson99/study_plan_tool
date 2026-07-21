@@ -1,5 +1,13 @@
 /**
- * EditableCell — 单元格组件单测
+ * EditableCell — 单元格组件单测（v2.3 更新：有值格改白底 bg-card + hover:bg-editable-hover-bg）
+ *
+ * 覆盖：
+ * - disabled 列灰底
+ * - 可编辑有值：白底 bg-card（不再是 bg-editable-normal-bg）+ hover:bg-editable-hover-bg
+ * - 可编辑空值：黄底 bg-editable-bg，hover 不变
+ * - 展示态无 whitespace-pre-wrap（单行截断）
+ * - multiline 编辑态用 Textarea
+ * - rowFail 行不叠加黄底
  */
 
 import React from "react";
@@ -29,12 +37,26 @@ describe("EditableCell", () => {
     expect(cell.className).toMatch(/bg-disabled-bg/);
   });
 
-  it("可编辑有值时显示值并带淡蓝底", () => {
+  it("可编辑有值时显示值并带白底（v2.3：bg-card，不再是 bg-editable-normal-bg）", () => {
     wrap(<EditableCell value="国考" editable={true} />);
     const cell = screen.getByRole("cell");
     expect(cell).toHaveTextContent("国考");
-    // 有值 → editable-normal-bg
-    expect(cell.className).toMatch(/bg-editable-normal-bg/);
+    // v2.3：有值 → 白底 bg-card，不再用淡青底
+    expect(cell.className).toMatch(/bg-card/);
+    expect(cell.className).not.toMatch(/bg-editable-normal-bg/);
+  });
+
+  it("可编辑有值时包含 hover:bg-editable-hover-bg（v2.3 新增）", () => {
+    wrap(<EditableCell value="国考" editable={true} />);
+    const cell = screen.getByRole("cell");
+    expect(cell.className).toContain("hover:bg-editable-hover-bg");
+  });
+
+  it("可编辑有值时展示态无 whitespace-pre-wrap（单行规则，v2.3）", () => {
+    wrap(<EditableCell value="国考" editable={true} multiline={true} />);
+    const cell = screen.getByRole("cell");
+    // 展示态不应有 whitespace-pre-wrap（multiline 只影响编辑态 Textarea）
+    expect(cell.className).not.toContain("whitespace-pre-wrap");
   });
 
   it("可编辑空值时显示提示符号并带黄底", () => {
@@ -43,6 +65,12 @@ describe("EditableCell", () => {
     expect(cell.className).toMatch(/bg-editable-bg/);
     // 空值时显示 ⚠ 提示
     expect(cell.textContent).toContain("⚠");
+  });
+
+  it("可编辑空值时不含 hover:bg-editable-hover-bg（空值格 hover 不变色）", () => {
+    wrap(<EditableCell value="" editable={true} />);
+    const cell = screen.getByRole("cell");
+    expect(cell.className).not.toContain("hover:bg-editable-hover-bg");
   });
 
   it("单击进入编辑态，显示 input", () => {

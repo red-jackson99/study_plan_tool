@@ -6,8 +6,8 @@
  *   - 13 列定义只来自 vertical-schema.ts，此处不复制列定义
  *   - 前 8 列一字不动（督学系统硬契约），第 1 列必须是学员姓名
  *   - 日期使用 ScheduleRecord.date 字符串（yyyy/mm/dd），不重新走 Date 路径（D3）
- *   - 课程名称列（列 6）启用 wrapText（课程名可含 \n）
- *   - 列 9（学习记录ID）/ 列 13（文档记录id）导出时恒为空，不校验
+ *   - 课程名称列（列 6）导出时去除内嵌换行符（\r/\n），不折行（wrapText: false）
+ *   - 列 12（学习记录ID）/ 列 13（文档记录id）导出时恒为空，不校验
  *
  * 导出校验分级（PRD 3.5）：
  *   - ambiguous 条目 → 阻止（BlockedError，附待修正清单）
@@ -23,6 +23,7 @@
 import ExcelJS from "exceljs";
 import { COLUMNS, COLUMN_COUNT } from "./vertical-schema.js";
 import type { ScheduleRecord } from "./types.js";
+import { isValidPhone } from "./phone.js";
 
 // ----------------------------------------------------------------
 // 校验类型
@@ -37,6 +38,40 @@ export class BlockedByAmbiguousError extends Error {
     super(`存在 ${ambiguousRecords.length} 条"转换失败"记录，无法导出`);
     this.name = "BlockedByAmbiguousError";
     this.ambiguousRecords = ambiguousRecords;
+  }
+}
+
+/**
+ * 阻止导出时抛出的错误（存在学员姓名为空的记录）
+ *
+ * M4b / C1 / I9：姓名为空则整条记录无法督学，与 ambiguous 并列为阻止级。
+ * blockedStudents 是姓名为空的记录所在的 "文件名或群名" 列表（供 UI 给出缺姓名清单）。
+ */
+export class BlockedByEmptyNameError extends Error {
+  /** 姓名为空的记录列表（供 UI 展示缺姓名清单） */
+  readonly emptyNameRecords: ScheduleRecord[];
+
+  constructor(emptyNameRecords: ScheduleRecord[]) {
+    super(`存在 ${emptyNameRecords.length} 条学员姓名为空的记录，无法导出`);
+    this.name = "BlockedByEmptyNameError";
+    this.emptyNameRecords = emptyNameRecords;
+  }
+}
+
+/**
+ * 阻止导出时抛出的错误（存在手机号格式非法的记录）
+ *
+ * 规则决策表 V3 扩展：手机号**非空但格式非法**（不满足 ^1[3-9]\d{9}$）与 ambiguous / 空姓名
+ * 并列为阻止级。手机号**为空**仍走警告放行路径（missingPhone 警告不变）。
+ */
+export class BlockedByInvalidPhoneError extends Error {
+  /** 手机号格式非法的记录列表（供 UI 展示待修正清单） */
+  readonly invalidPhoneRecords: ScheduleRecord[];
+
+  constructor(invalidPhoneRecords: ScheduleRecord[]) {
+    super(`存在 ${invalidPhoneRecords.length} 条手机号格式错误的记录，无法导出`);
+    this.name = "BlockedByInvalidPhoneError";
+    this.invalidPhoneRecords = invalidPhoneRecords;
   }
 }
 
@@ -57,7 +92,7 @@ export interface ValidationResult {
   /** 是否通过校验（false = 阻止导出） */
   ok: boolean;
   /** 阻止原因（仅 ok=false 时存在） */
-  blockedError?: BlockedByAmbiguousError;
+  blockedError?: BlockedByAmbiguousError | BlockedByEmptyNameError | BlockedByInvalidPhoneError;
   /** 警告统计（ok=true 时可能有警告） */
   missingStats?: MissingFieldStats;
 }
@@ -67,11 +102,18 @@ export interface ValidationResult {
 // ----------------------------------------------------------------
 
 /**
- * 导出前校验（PRD 3.5）
+ * 导出前校验（PRD 3.5 + M4b C1）
+ *
+ * 阻止级（按检查顺序）：
+ *   1. ambiguous 记录存在 → BlockedByAmbiguousError
+ *   2. 学员姓名为空的记录存在 → BlockedByEmptyNameError（M4b 新增，I9/C1）
+ *
+ * 警告级（放行）：手机号/考试类型/科目缺失
+ * 无校验：学习记录ID / 文档记录id（恒为空）
  *
  * @param records 单学员的所有课程记录
  * @returns ValidationResult
- *   - ok=false + blockedError：存在 ambiguous，阻止导出
+ *   - ok=false + blockedError：存在阻止级问题
  *   - ok=true + missingStats.hasWarning=true：有缺失字段，警告放行
  *   - ok=true + missingStats.hasWarning=false：无问题
  */
@@ -83,7 +125,25 @@ export function validateExport(records: ScheduleRecord[]): ValidationResult {
     return { ok: false, blockedError: err };
   }
 
-  // 第二步：统计缺失字段（警告级）
+  // 第二步：检查学员姓名为空（阻止级，M4b C1 / I9）
+  // 姓名为空则整条记录无法督学（硬契约 第 1 列必须是学员姓名）
+  const emptyName = records.filter((r) => !r.studentName || r.studentName.trim() === "");
+  if (emptyName.length > 0) {
+    const err = new BlockedByEmptyNameError(emptyName);
+    return { ok: false, blockedError: err };
+  }
+
+  // 第三步：检查手机号格式非法（阻止级，规则决策表 V3 扩展）
+  // 非空 + 格式非法 → 阻止；空手机号跳过此判定，继续走 missingPhone 警告
+  const invalidPhone = records.filter(
+    (r) => r.phone && r.phone.trim() !== "" && !isValidPhone(r.phone)
+  );
+  if (invalidPhone.length > 0) {
+    const err = new BlockedByInvalidPhoneError(invalidPhone);
+    return { ok: false, blockedError: err };
+  }
+
+  // 第四步：统计缺失字段（警告级）
   let missingPhone = 0;
   let missingExamType = 0;
   let missingSubject = 0;
@@ -173,7 +233,7 @@ export function buildWorkbook(
     const rowValues: Record<string, string> = {};
 
     for (const col of COLUMNS) {
-      // 列 9（studyRecordId）和列 13（docRecordId）恒为空（PRD 3.1）
+      // 列 12（studyRecordId）和列 13（docRecordId）恒为空（PRD 3.1）
       if (col.field === "studyRecordId" || col.field === "docRecordId") {
         rowValues[col.field] = "";
         continue;
@@ -183,13 +243,21 @@ export function buildWorkbook(
       rowValues[col.field] = val != null ? String(val) : "";
     }
 
+    // 课程名称：导出前清除内嵌换行符（横版单元格手动断行，导出需一行显示）
+    // 清洗只在导出层做，不影响 classifier / generateScripts 所用的 record.courseName
+    if (rowValues["courseName"]) {
+      rowValues["courseName"] = rowValues["courseName"]
+        .replace(/[\r\n]+/g, "")
+        .trim();
+    }
+
     const row = ws.addRow(rowValues);
 
-    // 课程名称列（列 6，field = "courseName"）启用 wrapText（含 \n）
+    // 课程名称列（列 6，field = "courseName"）不折行
     const courseNameCell = row.getCell("courseName");
-    courseNameCell.alignment = { wrapText: true, vertical: "top" };
+    courseNameCell.alignment = { wrapText: false, vertical: "top" };
 
-    // 列 9 和列 13（恒为空、不可编辑）无特殊样式（UI 层置灰，导出后普通空格）
+    // 列 12 和列 13（恒为空、不可编辑）无特殊样式（UI 层置灰，导出后普通空格）
     row.commit();
   }
 

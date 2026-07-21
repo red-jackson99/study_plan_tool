@@ -140,7 +140,7 @@ function assertSnapshot(name: string, result: ReadExportResult): void {
     expect(got.courseName,     `行${i + 2} courseName`).toBe(exp.courseName);
     expect(got.script,         `行${i + 2} script`).toBe(exp.script);
     expect(got.status,         `行${i + 2} status`).toBe(exp.status);
-    expect(got.studyRecordId,  `行${i + 2} studyRecordId（列9恒空）`).toBe(exp.studyRecordId);
+    expect(got.studyRecordId,  `行${i + 2} studyRecordId（列12恒空）`).toBe(exp.studyRecordId);
     expect(got.phone,          `行${i + 2} phone`).toBe(exp.phone);
     expect(got.examType,       `行${i + 2} examType`).toBe(exp.examType);
     expect(got.subject,        `行${i + 2} subject`).toBe(exp.subject);
@@ -186,20 +186,20 @@ describe("G3 规格比对 — 13 列导出规格（baseline-v1）", () => {
     ]);
   });
 
-  it("COL-09-NAME 列 9 列名 = 学习记录ID（ID 大写）", () => {
-    expect(exportResult.headers[8]).toBe("学习记录ID");
+  it("COL-09-NAME 列 9 列名 = 学员手机号", () => {
+    expect(exportResult.headers[8]).toBe("学员手机号");
   });
 
-  it("COL-10-NAME 列 10 列名 = 学员手机号", () => {
-    expect(exportResult.headers[9]).toBe("学员手机号");
+  it("COL-10-NAME 列 10 列名 = 考试类型", () => {
+    expect(exportResult.headers[9]).toBe("考试类型");
   });
 
-  it("COL-11-NAME 列 11 列名 = 考试类型", () => {
-    expect(exportResult.headers[10]).toBe("考试类型");
+  it("COL-11-NAME 列 11 列名 = 科目", () => {
+    expect(exportResult.headers[10]).toBe("科目");
   });
 
-  it("COL-12-NAME 列 12 列名 = 科目", () => {
-    expect(exportResult.headers[11]).toBe("科目");
+  it("COL-12-NAME 列 12 列名 = 学习记录ID（ID 大写）", () => {
+    expect(exportResult.headers[11]).toBe("学习记录ID");
   });
 
   it("COL-13-NAME 列 13 列名 = 文档记录id（id 小写）", () => {
@@ -238,28 +238,28 @@ describe("G3 规格比对 — 13 列导出规格（baseline-v1）", () => {
     expect(exportResult.widths[7]).toBe(38);
   });
 
-  it("COL-09-WIDTH 列 9（学习记录ID）宽度 = 12", () => {
-    expect(exportResult.widths[8]).toBe(12);
+  it("COL-09-WIDTH 列 9（学员手机号）宽度 = 15", () => {
+    expect(exportResult.widths[8]).toBe(15);
   });
 
-  it("COL-10-WIDTH 列 10（学员手机号）宽度 = 15", () => {
-    expect(exportResult.widths[9]).toBe(15);
+  it("COL-10-WIDTH 列 10（考试类型）宽度 = 10", () => {
+    expect(exportResult.widths[9]).toBe(10);
   });
 
-  it("COL-11-WIDTH 列 11（考试类型）宽度 = 10", () => {
-    expect(exportResult.widths[10]).toBe(10);
+  it("COL-11-WIDTH 列 11（科目）宽度 = 20", () => {
+    expect(exportResult.widths[10]).toBe(20);
   });
 
-  it("COL-12-WIDTH 列 12（科目）宽度 = 20", () => {
-    expect(exportResult.widths[11]).toBe(20);
+  it("COL-12-WIDTH 列 12（学习记录ID）宽度 = 12", () => {
+    expect(exportResult.widths[11]).toBe(12);
   });
 
   it("COL-13-WIDTH 列 13（文档记录id）宽度 = 12", () => {
     expect(exportResult.widths[12]).toBe(12);
   });
 
-  it("COL-06-WRAP 课程名称列 wrapText === true", () => {
-    expect(exportResult.col6FirstDataCellMeta?.wrapText).toBe(true);
+  it("COL-06-WRAP 课程名称列不折行（wrapText 非 true）", () => {
+    expect(exportResult.col6FirstDataCellMeta?.wrapText).not.toBe(true);
   });
 
   it("DAT-03-DATE 授课时间列所有值匹配 yyyy/mm/dd（含前导零）", () => {
@@ -268,7 +268,7 @@ describe("G3 规格比对 — 13 列导出规格（baseline-v1）", () => {
     }
   });
 
-  it("DAT-09-EMPTY 列 9（学习记录ID）所有数据行恒为空", () => {
+  it("DAT-09-EMPTY 列 12（学习记录ID）所有数据行恒为空", () => {
     for (let i = 0; i < exportResult.rows.length; i++) {
       expect(exportResult.rows[i].studyRecordId, `数据行 ${i + 1}`).toBe("");
     }
@@ -318,13 +318,13 @@ describe("E2E 快照 — baseline-v1（旧格式，37 条）", () => {
     }
   });
 
-  it("baseline-v1: 全部 subject 为空（旧格式无新标记）", () => {
+  it("baseline-v1: 全部 subject 为空（旧格式无科目标记）", () => {
     for (let i = 0; i < exportResult.rows.length; i++) {
       expect(exportResult.rows[i].subject, `行${i + 2}`).toBe("");
     }
   });
 
-  it("baseline-v1: 全部列 9（studyRecordId）恒为空", () => {
+  it("baseline-v1: 全部列 12（studyRecordId）恒为空", () => {
     for (let i = 0; i < exportResult.rows.length; i++) {
       expect(exportResult.rows[i].studyRecordId, `行${i + 2}`).toBe("");
     }
@@ -376,17 +376,17 @@ describe("E2E 快照 — baseline-v2（新旧混存，37 条）", () => {
    *   rows[2] = 记录 #3，7/25 Sat 14:00，行4列G（新格式）
    *   rows[3] = 记录 #4，7/21 Tue 19:00，行5列C（新格式）
    */
-  it("baseline-v2: rows[0]（7/25 Sat 9:00）examType='国考', subject='行测文-言语1'", () => {
+  it("baseline-v2: rows[0]（7/25 Sat 9:00）examType='国考', subject='行测文-言语1'（字面值）", () => {
     expect(exportResult.rows[0].examType).toBe("国考");
     expect(exportResult.rows[0].subject).toBe("行测文-言语1");
   });
 
-  it("baseline-v2: rows[2]（7/25 Sat 14:00）examType='国考', subject='行测文-言语1'", () => {
+  it("baseline-v2: rows[2]（7/25 Sat 14:00）examType='国考', subject='行测文-言语1'（字面值）", () => {
     expect(exportResult.rows[2].examType).toBe("国考");
     expect(exportResult.rows[2].subject).toBe("行测文-言语1");
   });
 
-  it("baseline-v2: rows[3]（7/21 Tue 19:00）examType='国考', subject='行测文-言语1'", () => {
+  it("baseline-v2: rows[3]（7/21 Tue 19:00）examType='国考', subject='行测文-言语1'（字面值）", () => {
     expect(exportResult.rows[3].examType).toBe("国考");
     expect(exportResult.rows[3].subject).toBe("行测文-言语1");
   });
@@ -400,22 +400,31 @@ describe("E2E 快照 — baseline-v2（新旧混存，37 条）", () => {
     expect(exportResult.rows[3].courseName).toMatch(/^【直播课程】/);
   });
 
-  it("baseline-v2: rows[31]（8/23 Sun 9:00，【阶段模考】旧格式）不误判为新格式", () => {
+  it("baseline-v2: rows[31]（8/23 Sun 9:00，【阶段模考】旧格式）examType 为空，subject 为空", () => {
+    // 旧格式 examType 仍为空（单【】起头，未被误判为新格式），subject 也为空（字面值）
     expect(exportResult.rows[31].examType).toBe("");
     expect(exportResult.rows[31].subject).toBe("");
   });
 
-  it("baseline-v2: rows[32]（8/23 Sun 14:00，【阶段模考】旧格式）不误判为新格式", () => {
+  it("baseline-v2: rows[32]（8/23 Sun 14:00，【阶段模考】旧格式）examType 为空，subject 为空", () => {
     expect(exportResult.rows[32].examType).toBe("");
     expect(exportResult.rows[32].subject).toBe("");
   });
 
-  it("baseline-v2: 其余 34 条旧格式记录 examType/subject 全为空", () => {
+  it("baseline-v2: 全部旧格式记录 examType 均为空", () => {
     const newFormatIndices = new Set([0, 2, 3]);
     for (let i = 0; i < exportResult.rows.length; i++) {
       if (!newFormatIndices.has(i)) {
         expect(exportResult.rows[i].examType, `行${i + 2} examType`).toBe("");
-        expect(exportResult.rows[i].subject,  `行${i + 2} subject`).toBe("");
+      }
+    }
+  });
+
+  it("baseline-v2: 全部旧格式记录 subject 均为空", () => {
+    const newFormatIndices = new Set([0, 2, 3]);
+    for (let i = 0; i < exportResult.rows.length; i++) {
+      if (!newFormatIndices.has(i)) {
+        expect(exportResult.rows[i].subject, `行${i + 2} subject`).toBe("");
       }
     }
   });
@@ -546,7 +555,7 @@ describe("G3 校验分级 — 缺失字段警告放行（V4）", () => {
 // 套件 C-3：手机号提取端到端落地（V3 / 列 10）
 // ----------------------------------------------------------------
 
-describe("G3 手机号提取端到端落地（V3 / 列 10）", () => {
+describe("G3 手机号提取端到端落地（V3 / 列 9）", () => {
   function makeRecord(groupName: string, phone: string): ScheduleRecord {
     return {
       studentName: "测试学员",
@@ -587,7 +596,7 @@ describe("G3 手机号提取端到端落地（V3 / 列 10）", () => {
     expect(result.phone).toBe("18221662816");
   });
 
-  it("V3 落地列 10：phone 正确写入导出文件第 10 列", async () => {
+  it("V3 落地列 9：phone 正确写入导出文件第 9 列", async () => {
     const record = makeRecord("测试群-18221662816", "18221662816");
     const wb = buildWorkbook([record]);
     const buf = await workbookToBuffer(wb);
@@ -595,7 +604,7 @@ describe("G3 手机号提取端到端落地（V3 / 列 10）", () => {
     expect(result.rows[0].phone).toBe("18221662816");
   });
 
-  it("V3 落地列 10：无手机号时第 10 列为空字符串", async () => {
+  it("V3 落地列 9：无手机号时第 9 列为空字符串", async () => {
     const record = makeRecord("无电话班级名称", "");
     const wb = buildWorkbook([record]);
     const buf = await workbookToBuffer(wb);

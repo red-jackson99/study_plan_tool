@@ -1,8 +1,11 @@
 /**
- * ResultTable — 预览表格单测
+ * ResultTable — 预览表格单测（v2.2 更新：表头中性灰 + 课程名称彩色徽章 + 单行截断）
  *
  * 覆盖：
  * - 13 列表头渲染
+ * - 表头使用 bg-table-header-bg（v2.2，替代旧 bg-secondary）
+ * - 课程名称列前置课程类型中文徽章（v2.2）
+ * - 只读列含 whitespace-nowrap（v2.3）
  * - disabled 列（学习记录ID / 文档记录id）置灰
  * - ambiguous 整行红底
  * - 话术列分组批量编辑（D8）
@@ -13,7 +16,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import ResultTable from "@/components/ResultTable";
-import { groupByScript } from "schedule-core";
+import { groupByScript, COURSE_TYPE_LABELS } from "schedule-core";
 import { makeRecord, makeAmbiguousRecord } from "./helpers";
 
 function wrap(ui: React.ReactElement) {
@@ -38,6 +41,70 @@ describe("ResultTable", () => {
     expect(screen.getByText("文档记录id")).toBeInTheDocument();
     expect(screen.getByText("考试类型")).toBeInTheDocument();
     expect(screen.getByText("科目")).toBeInTheDocument();
+  });
+
+  it("表头行使用 bg-table-header-bg（v2.2 中性灰，非 bg-secondary 淡青）", () => {
+    const records = [makeRecord()];
+    const groupMap = groupByScript(records);
+    wrap(
+      <ResultTable
+        records={records}
+        scriptGroupMap={groupMap}
+        onRecordChange={vi.fn()}
+      />
+    );
+    const rows = screen.getAllByRole("row");
+    const headerRow = rows[0];
+    expect(headerRow.className).toContain("bg-table-header-bg");
+    expect(headerRow.className).not.toContain("bg-secondary");
+  });
+
+  it("课程名称列前置对应类型中文徽章（v2.2 彩色徽章）", () => {
+    // makeRecord 默认 courseType = 'live'
+    const records = [makeRecord({ courseType: "live" })];
+    const groupMap = groupByScript(records);
+    wrap(
+      <ResultTable
+        records={records}
+        scriptGroupMap={groupMap}
+        onRecordChange={vi.fn()}
+      />
+    );
+    // 应看到 "直播课" 徽章文字
+    expect(screen.getByText(COURSE_TYPE_LABELS.live)).toBeInTheDocument();
+  });
+
+  it("课程名称列前置不同类型徽章（video 类型显示视频课）", () => {
+    const records = [makeRecord({ courseType: "video", courseName: "精讲视频第1讲" })];
+    const groupMap = groupByScript(records);
+    wrap(
+      <ResultTable
+        records={records}
+        scriptGroupMap={groupMap}
+        onRecordChange={vi.fn()}
+      />
+    );
+    expect(screen.getByText(COURSE_TYPE_LABELS.video)).toBeInTheDocument();
+  });
+
+  it("只读列（授课时间等）含 whitespace-nowrap（v2.3 单行规则）", () => {
+    const records = [makeRecord()];
+    const groupMap = groupByScript(records);
+    const { container } = wrap(
+      <ResultTable
+        records={records}
+        scriptGroupMap={groupMap}
+        onRecordChange={vi.fn()}
+      />
+    );
+    // 找含"2026/07/20"文本（授课时间，只读列）的 td
+    const dateCells = Array.from(container.querySelectorAll("td")).filter(
+      (td) => td.textContent?.includes("2026/07/20")
+    );
+    expect(dateCells.length).toBeGreaterThan(0);
+    dateCells.forEach((td) => {
+      expect(td.className).toContain("whitespace-nowrap");
+    });
   });
 
   it("学习记录ID 和文档记录id 列置灰（aria-disabled）", () => {

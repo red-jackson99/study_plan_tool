@@ -1,0 +1,75 @@
+{
+  "_description": "SYN-17：文件名不规范场景——手机号提取、姓名派生边界（V-CR9/C3）",
+  "_fixtures": [
+    {
+      "id": "17-A",
+      "scenario": "no-hyphen",
+      "filename": "全流程领航26届.xlsx",
+      "derivedStudentName": "",
+      "derivedGroupName": "全流程领航26届",
+      "expectedPhone": "",
+      "phoneConfidence": "missing",
+      "note": "无 '-'，姓名派生为空（退化），群名=去扩展名全名；手机号无，提取失败"
+    },
+    {
+      "id": "17-B",
+      "scenario": "hyphen-at-start",
+      "filename": "-13800138001-全流程.xlsx",
+      "derivedStudentName": "",
+      "derivedGroupName": "-13800138001-全流程",
+      "expectedPhone": "13800138001",
+      "phoneConfidence": "normal",
+      "note": "'-' 开头，第一个 '-' 前无内容，姓名派生为空；群名含手机号，提取正常"
+    },
+    {
+      "id": "17-C",
+      "scenario": "phone-before-name",
+      "filename": "13800138002-张九-领航班.xlsx",
+      "derivedStudentName": "13800138002",
+      "derivedGroupName": "13800138002-张九-领航班",
+      "expectedPhone": "13800138002",
+      "phoneConfidence": "normal",
+      "note": "手机号在最前，第一个 '-' 前得到手机号而非姓名（退化，C3 不猜测）；群名含手机号提取正常"
+    },
+    {
+      "id": "17-D",
+      "scenario": "multi-hyphen",
+      "filename": "孙十-13800138004-国考-申论冲刺班.xlsx",
+      "derivedStudentName": "孙十",
+      "derivedGroupName": "孙十-13800138004-国考-申论冲刺班",
+      "expectedPhone": "13800138004",
+      "phoneConfidence": "normal",
+      "note": "多个 '-'，姓名仍取第一个 '-' 前；手机号正确提取"
+    },
+    {
+      "id": "17-E",
+      "scenario": "pure-digits",
+      "filename": "20260718.xlsx",
+      "derivedStudentName": "",
+      "derivedGroupName": "20260718",
+      "expectedPhone": "",
+      "phoneConfidence": "missing",
+      "note": "纯数字文件名，无 '-'，姓名派生为空；群名中 '20260718' 仅 8 位不满足 1[3-9]\\d{9}，手机号空"
+    },
+    {
+      "id": "17-F",
+      "scenario": "special-chars-in-name",
+      "filename": "赵六（国考）-18700000003-高级班.xlsx",
+      "derivedStudentName": "赵六（国考）",
+      "derivedGroupName": "赵六（国考）-18700000003-高级班",
+      "expectedPhone": "18700000003",
+      "phoneConfidence": "normal",
+      "note": "含中文括号，第一个 '-' 仍为分隔符，括号不影响切分"
+    }
+  ],
+  "_step2Behavior": {
+    "description": "以上各场景在 Step2 的预期行为",
+    "rules": [
+      "derivedStudentName 作为姓名输入框的初始默认值（可能为空）",
+      "derivedGroupName 作为群名输入框的初始默认值",
+      "expectedPhone 作为手机号回显的初始值（提取失败时显示空并高亮）",
+      "姓名为空时，输入框显示必填提示（红框/星号），用户可手动补填",
+      "补填姓名后流程可正常进入 Step3 并导出（V-CR9）"
+    ]
+  }
+}

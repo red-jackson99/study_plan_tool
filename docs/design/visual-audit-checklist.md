@@ -1,9 +1,10 @@
 # 课表转换工具 — 视觉走查执行表
 
-> 版本：v1.0  日期：2026-07-18
+> 版本：v1.1  日期：2026-07-18（M4b 追加第九组 WizardStepper、第十组 StudentInfoStep 走查项，共新增 18 项）
 > 作者：ui-designer
-> 依据：[theme-tokens.md](./theme-tokens.md)、[component-visual-spec.md](./component-visual-spec.md)
-> G4 门禁：**全部项判定为「通过」后方可放行**
+> 依据：[theme-tokens.md](./theme-tokens.md)、[component-visual-spec.md](./component-visual-spec.md)（v1.1）、[需求变更-学员信息填写.md](../v2/需求变更-学员信息填写.md)
+> G4 门禁（M4 原有组件）：**第一至第八组全部项判定为「通过」后方可放行**
+> G4b 门禁（M4b 新增组件）：**第九、第十组全部项判定为「通过」后方可放行**
 >
 > **判定方式说明**
 > - **静态核对**：读 `apps/converter/src/index.css`、`tailwind.config.ts`、组件 TSX，核对 CSS 变量名与 Tailwind 类名，无需运行浏览器。
@@ -605,6 +606,203 @@
 
 ---
 
+---
+
+## 第九组（M4b 新增）：WizardStepper — 三步向导步骤指示器（共 5 项）
+
+> 对应规范：component-visual-spec.md 第八-A 节
+
+### W-01 三态视觉区分：completed / current / upcoming
+
+**期望**：
+- `completed` 态：`bg-primary text-primary-foreground`（实心主色蓝圆 + 白色勾号图标），步骤文字 `text-xs text-muted-foreground`。
+- `current` 态：`bg-primary text-primary-foreground`（实心主色蓝圆 + 数字）+ 圆形外围 `ring-2 ring-ring ring-offset-2`（蓝色焦点环强调），步骤文字 `text-xs font-semibold text-foreground`（加粗深色）。
+- `upcoming` 态：`border-2 border-border bg-card text-muted-foreground`（空心白圆 + 灰色数字），步骤文字 `text-xs text-muted-foreground`（灰色）。
+- 三态圆形尺寸均为 `w-8 h-8 rounded-full`（32px 圆形）。
+
+**判定方式**：截图核对（Step 2 激活时的 Stepper，此时 Step 1 = completed，Step 2 = current，Step 3 = upcoming）+ 静态核对（WizardStepper.tsx 中三个 step 的条件 className）。
+
+**严重度**：P1（三态混淆会导致用户不知当前在哪步）
+
+---
+
+### W-02 连接线颜色随进度更新
+
+**期望**：Step 1 → Step 2 之间的连接线，当 Step 1 已完成（currentStep >= 2）时颜色为 `bg-primary`（主色蓝）；否则为 `bg-border`（浅灰）。Step 2 → Step 3 之间的连接线，当 Step 2 已完成（currentStep >= 3）时变蓝，否则灰色。连接线高度 `h-0.5`（2px），在两圆之间水平延伸，两端边距 `mx-2`，与圆形垂直对齐（`mb-4` 下移使线与圆心平齐）。
+
+**判定方式**：截图核对（分别在 Step 1、Step 2、Step 3 激活时各截图一张，确认连接线颜色正确）。
+
+**严重度**：P2
+
+---
+
+### W-03 前进/后退按钮出现条件与样式
+
+**期望**：
+- Step 1：只显示「下一步」（`<Button variant="default">`，主色蓝），无「上一步」（DOM 中不存在该按钮）。
+- Step 2：「上一步」（`<Button variant="outline">`）居左 + 「下一步」（`variant="default"`）居右；两步内容区底部行 `flex justify-between mt-6`。
+- Step 3：「上一步」（`variant="outline"`）居左；无「下一步」（换成 ExportBar 的导出按钮，独立于 Stepper 导航按钮）。
+
+**判定方式**：静态核对（WizardStepper.tsx 或各 Step 容器中按钮的条件渲染）+ 截图核对（三步各截图一张）。
+
+**严重度**：P1
+
+---
+
+### W-04 Step 2「下一步」校验禁用态
+
+**期望**：当 Step 2 存在任意学员姓名为空时，「下一步」按钮为 `<Button variant="default" disabled>`（`opacity-50 cursor-not-allowed`），按钮左侧（`mr-3`）显示提示文字 `text-xs text-status-fail-fg`：「请先填写所有学员姓名」。姓名全部填写后按钮立即恢复可用，提示文字消失。
+
+**判定方式**：截图核对（批量模式下故意留空一个姓名，截图确认按钮禁用 + 红字提示）+ 交互核对（补填姓名后按钮恢复）。
+
+**严重度**：P0（姓名为空是阻止级校验，Step2 必须拦截）
+
+---
+
+### W-05 Stepper 居中与整体间距
+
+**期望**：WizardStepper 组件水平居中，外边距 `py-4 mb-6`（上下内边距 16px，距下方内容 24px）。步骤单元（圆 + 文字）竖向排列（`flex-col items-center gap-1`，间距 4px），同一步内圆与文字间距为 4px，清晰可读。整个 Stepper 宽度不超过内容区宽度。
+
+**判定方式**：截图核对（确认 Stepper 不左对齐、不贴顶）+ 静态核对（WizardStepper.tsx 外层容器 className）。
+
+**严重度**：P2
+
+---
+
+## 第十组（M4b 新增）：StudentInfoStep / StudentInfoForm — Step2 学员信息填写（共 13 项）
+
+> 对应规范：component-visual-spec.md 第八-B 节
+
+### I-01 单文件模式容器与标题
+
+**期望**：单文件模式下，Step2 显示单条表单容器（`rounded-lg border border-border bg-card p-6 max-w-lg mx-auto`，居中、白卡片），顶部标题「学员信息填写」（`text-base font-semibold text-foreground mb-4`），标题下方文件名行（`text-sm text-muted-foreground mb-4`，前缀「文件：」）。
+
+**判定方式**：截图核对 + 静态核对（StudentInfoFormSingle.tsx 容器 className）。
+
+**严重度**：P2
+
+---
+
+### I-02 学员姓名 Label 必填星号样式
+
+**期望**：学员姓名 Label 文字后跟 `*` 号，颜色 `text-status-fail-fg`（深红 `hsl(0,65%,38%)`），间距 `ml-0.5`（2px），字号继承 Label 的 `text-sm font-medium`。学员群名称 Label 无星号。
+
+**判定方式**：截图核对 + 静态核对（StudentInfoFormSingle.tsx / StudentInfoFormBatch.tsx 中 Label 的渲染）。
+
+**严重度**：P1
+
+---
+
+### I-03 姓名 Input 默认有值态
+
+**期望**：姓名 Input 有派生默认值时，使用 shadcn `<Input>` 默认样式（`bg-background border-input`），无特殊底色，字号 `text-sm`；用户可点击编辑，聚焦后显示标准焦点环 `ring-2 ring-ring ring-offset-2`。
+
+**判定方式**：截图核对（默认值已填入时的单文件 / 批量列表）。
+
+**严重度**：P2
+
+---
+
+### I-04 姓名 Input 必填空态——红色边框（单文件模式）
+
+**期望**：单文件模式下，学员姓名 Input 内容为空时，Input 边框变为 `border-status-fail-border ring-1 ring-status-fail-border`（红色边框）；Input 下方显示错误文字 `text-xs text-status-fail-fg mt-1`：「姓名为必填项，请填写」。错误提示在用户清空内容或文件名无法派生姓名时即时触发，不需要等到点击「下一步」。
+
+**判定方式**：截图核对（清空姓名 Input 后截图，确认红框 + 错误文字）+ 静态核对（StudentInfoFormSingle.tsx 的错误态 className 逻辑）。
+
+**严重度**：P0（姓名阻止级校验，需即时视觉反馈）
+
+---
+
+### I-05 姓名 Input 必填空态——红色边框（批量模式）
+
+**期望**：批量模式列表中，任一行的学员姓名 Input 为空时，仅该行的姓名 Input 加 `border border-status-fail-border rounded-md`（红框）；该行整体**不**改变背景色（不整行变红，以免与 ResultTable 的失败行整行红混淆）；错误统计在列表顶部以 shadcn `<Alert variant="destructive">` 展示总数，Alert 样式 `py-2 text-sm mb-3`。
+
+**判定方式**：截图核对（批量模式下留空一个姓名，截图确认：该行 Input 红框 + 行背景不变 + 顶部 Alert）+ 静态核对（StudentInfoRow.tsx 的条件 className 与 StudentInfoFormBatch.tsx 的顶部 Alert 条件渲染）。
+
+**严重度**：P0
+
+---
+
+### I-06 批量 Alert 顶部错误统计
+
+**期望**：批量模式下，当存在 N 个姓名为空时，列表上方显示 shadcn `<Alert variant="destructive">`，AlertTitle 文字：「{N} 个文件的学员姓名未填写，填写后方可进入下一步」，N 动态更新；无空姓名时 Alert 从 DOM 消失（非 `hidden`）。
+
+**判定方式**：截图核对（有/无空姓名两种状态截图）+ 静态核对（StudentInfoFormBatch.tsx 中 Alert 的条件渲染与 N 的计算逻辑）。
+
+**严重度**：P0
+
+---
+
+### I-07 群名 Input 空值无特殊样式
+
+**期望**：单文件和批量模式下，学员群名称 Input 为空时**不显示红框、不显示错误文字**（群名为警告级，非阻止级），Input 使用默认 shadcn 样式，`placeholder="留空则跳过手机号提取"`（`text-muted-foreground`，12px 以内）。
+
+**判定方式**：截图核对（群名为空时截图，确认 Input 无红边框）+ 静态核对（无错误态 className 施加在群名 Input 上）。
+
+**严重度**：P1（群名空态若显示红框会误导用户认为是阻止项）
+
+---
+
+### I-08 手机号回显——提取成功态（单文件）
+
+**期望**：手机号 Input（`readOnly`）有提取结果时，背景 `bg-editable-normal-bg`（`hsl(214,40%,97%)` 极淡蓝），边框 `border-editable-normal-border`，文字 `text-foreground`。Label 文字「学员手机号（从群名称自动提取）」，`text-sm font-medium`，无星号。视觉语义：有值、自动来源、只读但不置灰（Step3 可手改）。
+
+**判定方式**：截图核对（群名称含手机号时，手机号回显框截图）。
+
+**严重度**：P1
+
+---
+
+### I-09 手机号回显——提取失败态（单文件）
+
+**期望**：手机号 Input（`readOnly`）无提取结果时，背景 `bg-editable-bg`（`hsl(45,100%,94%)` 琥珀黄），边框 `border-editable-border`，文字 `text-editable-fg`（深棕）；Input 右侧行内显示 `⚠` 字符或 lucide `AlertTriangle` 图标（`text-status-warn-badge text-xs`）。视觉语义：自动提取失败，Step3 可手填。不显示「自动解析失败，请手动填写」Tooltip（该提示留给 Step3 ResultTable 的 editable-empty 单元格），Step2 失败态靠黄底 + 图标传达即可。
+
+**判定方式**：截图核对（群名称不含手机号时截图）。
+
+**严重度**：P1
+
+---
+
+### I-10 手机号回显——批量列表（成功/失败两态）
+
+**期望**：批量列表中手机号列每行独立显示回显态，规则与单文件相同（成功淡蓝，失败琥珀黄 + `⚠`）。手机号列单元格无 Input 控件（直接渲染 `<td>` 内联文本 + 状态底色），`px-3 py-2 text-sm`。同一列表中成功行和失败行可同时存在，视觉上两种状态明确区分。
+
+**判定方式**：截图核对（部分文件含手机号、部分不含的批量列表截图，确认成功行淡蓝、失败行琥珀黄，色相差异清晰）。
+
+**严重度**：P1
+
+---
+
+### I-11 群名实时联动手机号提取——过渡态
+
+**期望**：群名 Input 失焦后（或 300ms 防抖），手机号回显区域在提取期间显示「提取中…」文字，颜色 `text-muted-foreground`，背景维持上一次结果态（不清空、不闪烁）；提取完成后平滑切换到成功态或失败态（底色改变，无跳动）。「提取中」状态无需 loading 旋转图标。
+
+**判定方式**：交互核对（编辑群名后快速截图，或在 DevTools 中模拟延迟后确认过渡文字存在）。
+
+**严重度**：P2
+
+---
+
+### I-12 批量列表列宽与滚动
+
+**期望**：批量列表文件名列 `min-w-[160px]`，姓名列 `min-w-[120px]`，群名列 `min-w-[160px]`，手机号列 `min-w-[140px]`；列表容器 `overflow-y-auto max-h-[60vh]`，超过视口 60% 高度时纵向滚动，表头固定在顶部（`sticky top-0 bg-muted z-10`）；水平方向不出现滚动条（列宽之和不超过容器）。
+
+**判定方式**：截图核对（超过 8 行的批量列表截图，确认纵向滚动条出现且表头不跟随滚动）+ 静态核对（列表容器与表头 className）。
+
+**严重度**：P1（超长列表无滚动则无法完整操作所有学员）
+
+---
+
+### I-13 批量列表行独立性——逐行纠正互不干扰
+
+**期望**：批量模式下，修改第 N 行的姓名/群名，只触发第 N 行的手机号重提，其他行的手机号回显保持原值不变。视觉上每行完全独立——一行处于红框错误态，其他行不受影响（无全局红背景、无其他行 Input 变色）。
+
+**判定方式**：交互核对（修改一行群名，确认其他行手机号不变）+ 截图核对（其中一行姓名为空时，其他行 Input 正常）。
+
+**严重度**：P1（串行干扰会严重破坏批量纠正的可用性）
+
+---
+
 ## 汇总索引
 
 | 编号 | 组 | 标题 | 判定方式 | 严重度 |
@@ -663,21 +861,47 @@
 | G-05 | 整体 | 对比度：可编辑空值文字 | 工具核验 | P1 |
 | G-06 | 整体 | 对比度：失败行文字 | 工具核验 | P1 |
 | G-07 | 整体 | 无游离 CSS 类与内联 style | 静态 | P2 |
+| W-01 | WizardStepper | 三态视觉区分 completed/current/upcoming | 截图+静态 | P1 |
+| W-02 | WizardStepper | 连接线颜色随进度更新 | 截图 | P2 |
+| W-03 | WizardStepper | 前进/后退按钮出现条件与样式 | 截图+静态 | P1 |
+| W-04 | WizardStepper | Step2「下一步」校验禁用态 | 截图+交互 | P0 |
+| W-05 | WizardStepper | Stepper 居中与整体间距 | 截图+静态 | P2 |
+| I-01 | StudentInfoStep | 单文件模式容器与标题 | 截图+静态 | P2 |
+| I-02 | StudentInfoStep | 姓名 Label 必填星号样式 | 截图+静态 | P1 |
+| I-03 | StudentInfoStep | 姓名 Input 默认有值态 | 截图 | P2 |
+| I-04 | StudentInfoStep | 姓名必填空态红框（单文件） | 截图+静态 | P0 |
+| I-05 | StudentInfoStep | 姓名必填空态红框（批量） | 截图+静态 | P0 |
+| I-06 | StudentInfoStep | 批量 Alert 顶部错误统计 | 截图+静态 | P0 |
+| I-07 | StudentInfoStep | 群名空值无特殊样式 | 截图+静态 | P1 |
+| I-08 | StudentInfoStep | 手机号回显提取成功态（单文件） | 截图 | P1 |
+| I-09 | StudentInfoStep | 手机号回显提取失败态（单文件） | 截图 | P1 |
+| I-10 | StudentInfoStep | 手机号回显批量列表（成功/失败） | 截图 | P1 |
+| I-11 | StudentInfoStep | 群名联动手机号过渡态 | 交互 | P2 |
+| I-12 | StudentInfoStep | 批量列表列宽与滚动 | 截图+静态 | P1 |
+| I-13 | StudentInfoStep | 批量行独立性逐行纠正 | 交互+截图 | P1 |
 
-**共 54 项**（M1 原 35 项走查点细化展开后增至 54 项，覆盖原有全部检查维度并补充量化判定标准）。
+**共 72 项**（原 54 项 + M4b 新增 18 项：WizardStepper 5 项 + StudentInfoStep 13 项）。
 
 ---
 
-## P0 项速查（阻止导出/最高优先级，共 7 项）
+## P0 项速查（阻止导出/最高优先级，共 11 项）
 
-| 编号 | 说明 |
-|------|------|
-| T-04 | 主色 HSL 值正确 |
-| R-01 | 置灰列视觉规范（恒为空列不可编辑） |
-| R-02 | 置灰列 vs 可编辑空值颜色区分量化 |
-| R-04 | 失败行整行背景优先级最高 |
-| E-01 | ExportBar 阻止态容器背景 |
-| E-02 | ExportBar 阻止态说明文字 |
-| E-03 | ExportBar 阻止态导出按钮禁用 |
+> M4b 新增 4 项 P0（W-04 / I-04 / I-05 / I-06）
 
-P0 项任一未通过，视觉走查结论为**不通过**，G4 门禁不放行。
+| 编号 | 所属里程碑 | 说明 |
+|------|-----------|------|
+| T-04 | M4 | 主色 HSL 值正确 |
+| R-01 | M4 | 置灰列视觉规范（恒为空列不可编辑） |
+| R-02 | M4 | 置灰列 vs 可编辑空值颜色区分量化 |
+| R-04 | M4 | 失败行整行背景优先级最高 |
+| E-01 | M4 | ExportBar 阻止态容器背景 |
+| E-02 | M4 | ExportBar 阻止态说明文字 |
+| E-03 | M4 | ExportBar 阻止态导出按钮禁用 |
+| W-04 | M4b | Step2「下一步」校验禁用态（姓名空时不可进入 Step3） |
+| I-04 | M4b | 姓名必填空态红框 + 错误文字（单文件模式） |
+| I-05 | M4b | 姓名必填空态红框（批量模式，行级 Input + 顶部 Alert） |
+| I-06 | M4b | 批量 Alert 顶部错误统计动态更新 |
+
+P0 项任一未通过，视觉走查结论为**不通过**：
+- M4 G4 门禁：P0 项 T-04、R-01、R-02、R-04、E-01、E-02、E-03 任一未通过不放行。
+- M4b G4b 门禁：P0 项 W-04、I-04、I-05、I-06 任一未通过不放行。

@@ -5,12 +5,29 @@
  * 多学员 ZIP：downloadAllZip()
  *   降级策略：JSZip 失败时改为逐个下载（间隔 400ms）
  *
+ * 反馈5（J27 / F1–F3）：
+ *   - 文件名 = `${sanitizeFileName(studentName)}.xlsx`（去掉旧的"-竖版课表"后缀）
+ *   - sanitizeFileName：非法字符 \ / : * ? " < > | → _ ，再 trim
+ *   - ZIP 内多学员同名去重：`base.xlsx` / `base(2).xlsx` / `base(3).xlsx`
+ *
  * 本文件只封装下载副作用，不含任何解析/识别/话术/校验逻辑。
  */
 
 import JSZip from "jszip";
 import { buildWorkbook, workbookToBuffer } from "schedule-core";
 import type { ScheduleRecord } from "schedule-core";
+
+// ----------------------------------------------------------------
+// 工具：文件名净化（反馈5 / F1）
+// ----------------------------------------------------------------
+
+/**
+ * 净化文件名：将 Windows/POSIX 文件名非法字符替换为下划线
+ * 非法字符：\ / : * ? " < > |
+ */
+export function sanitizeFileName(name: string): string {
+  return name.replace(/[\\/:*?"<>|]/g, "_").trim();
+}
 
 // ----------------------------------------------------------------
 // 工具：触发浏览器下载
@@ -46,7 +63,8 @@ export async function downloadStudent(
 ): Promise<void> {
   const wb = buildWorkbook(records);
   const buffer = await workbookToBuffer(wb);
-  const filename = `${studentName}-竖版课表.xlsx`;
+  // 反馈5 F1：文件名 = 净化后的姓名.xlsx（去掉旧的"-竖版课表"后缀）
+  const filename = `${sanitizeFileName(studentName)}.xlsx`;
   triggerDownload(buffer, filename);
 }
 
@@ -94,10 +112,17 @@ async function zipAndDownload(
 ): Promise<void> {
   const zip = new JSZip();
 
+  // 反馈5 F3：ZIP 内同名去重，base.xlsx / base(2).xlsx / base(3).xlsx
+  const nameCountMap = new Map<string, number>();
+
   for (const { studentName, records } of students) {
     const wb = buildWorkbook(records);
     const buffer = await workbookToBuffer(wb);
-    const filename = `${studentName}-竖版课表.xlsx`;
+    const base = sanitizeFileName(studentName);
+    // 计数去重
+    const count = nameCountMap.get(base) ?? 0;
+    nameCountMap.set(base, count + 1);
+    const filename = count === 0 ? `${base}.xlsx` : `${base}(${count + 1}).xlsx`;
     zip.file(filename, buffer);
   }
 

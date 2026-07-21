@@ -1,5 +1,5 @@
 /**
- * StudentCard — 学员卡片单测
+ * StudentCard — 学员卡片单测（v2.2 更新：统计行 + 下载按钮）
  *
  * 覆盖：
  * - 显示学员姓名和文件名
@@ -7,6 +7,9 @@
  * - 失败数为 0 时不显示失败 Badge
  * - 批量填写 Dialog 打开/关闭
  * - 批量填写确认后触发 onBulkFill
+ * - 课程类型统计行渲染（v2.2 新增）
+ * - "下载本学员"按钮存在并调用 onDownloadSingle（v2.2 新增）
+ * - 有 ambiguous 时下载按钮 disabled（v2.2 新增）
  */
 
 import React from "react";
@@ -158,5 +161,136 @@ describe("StudentCard", () => {
     fireEvent.click(screen.getByText("批量填写考试类型/科目"));
     fireEvent.click(screen.getByText("取消"));
     expect(onBulkFill).not.toHaveBeenCalled();
+  });
+
+  // ---- v2.2 新增测试：课程类型统计行 ----
+
+  it("统计行显示课程总数", () => {
+    wrap(
+      <StudentCard
+        studentName="张三"
+        records={baseRecords}
+        scriptGroupMap={baseGroupMap}
+        onRecordChange={vi.fn()}
+        onBulkFill={vi.fn()}
+      />
+    );
+    expect(screen.getByText(/共 2 条/)).toBeInTheDocument();
+  });
+
+  it("统计行显示对应课程类型中文名（live → 直播课）", () => {
+    // makeRecord 默认 courseType = 'live'
+    wrap(
+      <StudentCard
+        studentName="张三"
+        records={baseRecords}
+        scriptGroupMap={baseGroupMap}
+        onRecordChange={vi.fn()}
+        onBulkFill={vi.fn()}
+      />
+    );
+    // 统计行里应出现 "直播课" 徽章文字
+    const badges = screen.getAllByText("直播课");
+    // 至少一个（统计行中的）
+    expect(badges.length).toBeGreaterThan(0);
+  });
+
+  it("统计行中 count=0 的类型不渲染", () => {
+    // baseRecords 全为 live，不应出现"视频课"
+    wrap(
+      <StudentCard
+        studentName="张三"
+        records={baseRecords}
+        scriptGroupMap={baseGroupMap}
+        onRecordChange={vi.fn()}
+        onBulkFill={vi.fn()}
+      />
+    );
+    // 统计行不应有视频课徽章（如有其他行也不影响，这里找不到即可）
+    // 注意 ResultTable 里 courseName 列可能也有徽章，所以不能用 queryByText，
+    // 而是确认统计行容器里没有"视频课"
+    const statRow = screen.getByText(/共 2 条/).closest("div");
+    expect(statRow).not.toBeNull();
+    expect(statRow!.textContent).not.toContain("视频课");
+  });
+
+  // ---- v2.2 新增测试：下载本学员按钮 ----
+
+  it("传入 onDownloadSingle 时显示下载按钮", () => {
+    wrap(
+      <StudentCard
+        studentName="张三"
+        records={baseRecords}
+        scriptGroupMap={baseGroupMap}
+        onRecordChange={vi.fn()}
+        onBulkFill={vi.fn()}
+        studentIdx={0}
+        onDownloadSingle={vi.fn()}
+      />
+    );
+    expect(screen.getByText("下载本学员")).toBeInTheDocument();
+  });
+
+  it("不传 onDownloadSingle 时不显示下载按钮", () => {
+    wrap(
+      <StudentCard
+        studentName="张三"
+        records={baseRecords}
+        scriptGroupMap={baseGroupMap}
+        onRecordChange={vi.fn()}
+        onBulkFill={vi.fn()}
+      />
+    );
+    expect(screen.queryByText("下载本学员")).not.toBeInTheDocument();
+  });
+
+  it("点击下载按钮调用 onDownloadSingle(studentIdx)", () => {
+    const onDownloadSingle = vi.fn();
+    wrap(
+      <StudentCard
+        studentName="张三"
+        records={baseRecords}
+        scriptGroupMap={baseGroupMap}
+        onRecordChange={vi.fn()}
+        onBulkFill={vi.fn()}
+        studentIdx={2}
+        onDownloadSingle={onDownloadSingle}
+      />
+    );
+    fireEvent.click(screen.getByText("下载本学员"));
+    expect(onDownloadSingle).toHaveBeenCalledWith(2);
+  });
+
+  it("有 ambiguous 记录时下载按钮 disabled", () => {
+    const records = [makeAmbiguousRecord()];
+    wrap(
+      <StudentCard
+        studentName="张三"
+        records={records}
+        scriptGroupMap={groupByScript(records)}
+        onRecordChange={vi.fn()}
+        onBulkFill={vi.fn()}
+        studentIdx={0}
+        onDownloadSingle={vi.fn()}
+      />
+    );
+    const downloadBtn = screen.getByText("下载本学员").closest("button");
+    expect(downloadBtn).toBeDisabled();
+  });
+
+  it("无 ambiguous 时下载按钮可用", () => {
+    wrap(
+      <StudentCard
+        studentName="张三"
+        records={baseRecords}
+        scriptGroupMap={baseGroupMap}
+        onRecordChange={vi.fn()}
+        onBulkFill={vi.fn()}
+        studentIdx={0}
+        onDownloadSingle={vi.fn()}
+      />
+    );
+    const downloadBtn = screen.getByText("下载本学员").closest("button");
+    expect(downloadBtn).not.toBeDisabled();
   });
 });

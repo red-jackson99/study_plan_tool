@@ -2,7 +2,7 @@
 
 > 目录：`packages/schedule-core/tests/fixtures/`
 > 维护人：qa-engineer
-> 更新日期：2026-07-18（M2 补充 synthetic-09 ~ synthetic-16）
+> 更新日期：2026-07-18（M2 补充 synthetic-09 ~ synthetic-16；M4b 补充 synthetic-17 ~ synthetic-18）
 
 ---
 
@@ -37,6 +37,8 @@
 | （无 xlsx，纯 JSON）| `synthetic-14-v1-boundary.expected.json` | V1 边界 | 补充白名单（视频课/刷题/刷题+小考）、特征词（精析/精讲/直播/视频/刷题）、双【】不连续、第 1 个【】为空等旧格式边界；含事业单位新格式正例 |
 | （无 xlsx，纯 JSON）| `synthetic-15-j10-phone-boundary.expected.json` | V3/J10 | 12/16/20 位数字串词边界防误截；10 位不足不匹配；多号取最后（V3 不变）|
 | （无 xlsx，纯 JSON）| `synthetic-16-j11-live-boundary.expected.json` | J11 | 精讲/专项/理论不属于 T2 KW_LIVE：含精讲的纯习题 → practice；含精讲+直播 → ambiguous |
+| （无 xlsx，纯 JSON）| `synthetic-17-filename-irregular.expected.json` | V-CR9/C3/M4b | 文件名不规范 6 种场景：无 `-`（姓名空）、`-` 开头（姓名空）、手机号在最前（姓名退化）、多 `-`（姓名仍取第一 `-` 前）、纯数字（姓名空+手机号无）、含括号特殊字符（正常切分）；含 Step2 预期行为说明 |
+| （无 xlsx，纯 JSON）| `synthetic-18-groupname-phone-retrigger.expected.json` | V-CR4/V3/J10/C2/M4b | 群名改后手机号重提 9 个场景：无号→有号、有号→无号、单号→多号、多号→单号、中间→末尾、词边界超长数字不误截×2、批量行独立不串扰、Step3 联动重提（C2 决策）|
 
 ---
 
@@ -78,3 +80,5 @@ node tests/fixtures/generate-synthetic.mjs
 | M2>M1/M3>M1/M5 弃用（J1 深度验证）| synthetic-12 |
 | X1–X6（J4 优先级）| synthetic-06 |
 | J11（KW_LIVE = 仅直播）| synthetic-16 |
+| V-CR9/C3（文件名不规范容错）| synthetic-17 |
+| V-CR4/V3/J10/C2（群名改后手机号重提）| synthetic-18 |

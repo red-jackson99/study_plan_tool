@@ -38,14 +38,14 @@ export interface ExportedRow {
   script: string;
   /** 列 8：督学情况 */
   status: string;
-  /** 列 9：学习记录ID（恒为空） */
-  studyRecordId: string;
-  /** 列 10：学员手机号 */
+  /** 列 9：学员手机号 */
   phone: string;
-  /** 列 11：考试类型 */
+  /** 列 10：考试类型 */
   examType: string;
-  /** 列 12：科目 */
+  /** 列 11：科目 */
   subject: string;
+  /** 列 12：学习记录ID（恒为空） */
+  studyRecordId: string;
   /** 列 13：文档记录id（恒为空） */
   docRecordId: string;
 }
@@ -178,11 +178,11 @@ export async function readExportedXlsx(
       courseName:   cells[5],
       script:       cells[6],
       status:       cells[7],
-      studyRecordId: cells[8],
-      phone:        cells[9],
-      examType:     cells[10],
-      subject:      cells[11],
-      docRecordId:  cells[12],
+      phone:         cells[8],
+      examType:      cells[9],
+      subject:       cells[10],
+      studyRecordId: cells[11],
+      docRecordId:   cells[12],
     });
   });
 
@@ -225,10 +225,10 @@ export const EXPECTED_HEADERS: readonly string[] = [
   "课程名称",    // 列 6
   "督学话术库",  // 列 7
   "督学情况",    // 列 8
-  "学习记录ID",  // 列 9
-  "学员手机号",  // 列 10
-  "考试类型",    // 列 11
-  "科目",        // 列 12
+  "学员手机号",  // 列 9
+  "考试类型",    // 列 10
+  "科目",        // 列 11
+  "学习记录ID",  // 列 12
   "文档记录id",  // 列 13（id 小写）
 ] as const;
 
@@ -245,10 +245,10 @@ export const EXPECTED_WIDTHS: readonly number[] = [
   50, // 列 6
   80, // 列 7
   38, // 列 8
-  12, // 列 9
-  15, // 列 10
-  10, // 列 11
-  20, // 列 12
+  15, // 列 9
+  10, // 列 10
+  20, // 列 11
+  12, // 列 12
   12, // 列 13
 ] as const;
 
@@ -320,23 +320,23 @@ export function assertExportSpec(
     }
   }
 
-  // C-05 / COL-06-WRAP：课程名称列 wrapText
+  // C-05 / COL-06-WRAP：课程名称列不折行（wrapText 不应为 true）
   if (!opts.skipWrapText) {
     if (rows.length > 0) {
-      if (col6FirstDataCellMeta?.wrapText !== true) {
+      if (col6FirstDataCellMeta?.wrapText === true) {
         throw new Error(
-          `COL-06-WRAP 失败：列 6（课程名称）第 1 条数据单元格 alignment.wrapText 应为 true，` +
+          `COL-06-WRAP 失败：列 6（课程名称）第 1 条数据单元格 alignment.wrapText 应为非 true（不折行），` +
           `实际为 ${col6FirstDataCellMeta?.wrapText}`
         );
       }
     }
   }
 
-  // C-06 / DAT-09-EMPTY：列 9 学习记录ID 恒为空
+  // C-06 / DAT-09-EMPTY：列 12 学习记录ID 恒为空
   for (let ri = 0; ri < rows.length; ri++) {
     if (rows[ri].studyRecordId !== "") {
       throw new Error(
-        `DAT-09-EMPTY 失败：第 ${ri + 2} 行列 9（学习记录ID）应恒为空，实际为 "${rows[ri].studyRecordId}"`
+        `DAT-09-EMPTY 失败：第 ${ri + 2} 行列 12（学习记录ID）应恒为空，实际为 "${rows[ri].studyRecordId}"`
       );
     }
   }

@@ -72,6 +72,9 @@ export default function UploadZone({ onFiles, loading }: UploadZoneProps) {
   const [dragOver, setDragOver] = useState(false);
   // GAP-01：记录被过滤掉的非 Excel 文件数量，在 UI 给出提示
   const [ignoredCount, setIgnoredCount] = useState(0);
+  // file:// 下拖拽文件夹会因 entry.file() 抛 EncodingError 而无法递归读取，
+  // 命中时提示改用"选择文件夹"按钮（该按钮走 input[webkitdirectory] 可用）
+  const [folderDropUnsupported, setFolderDropUnsupported] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
 
@@ -116,37 +119,45 @@ export default function UploadZone({ onFiles, loading }: UploadZoneProps) {
 
     if (loading) return;
 
+    // dataTransfer 在事件处理结束后即失效，必须在任何 await 之前同步取出。
+    // e.dataTransfer.files 在 file:// 协议下也能被用户手势授权正常读取，
+    // 是唯一可靠的普通文件读取来源（entry.file() 在 file:// 下会抛 EncodingError）。
+    const plainFiles = Array.from(e.dataTransfer.files);
     const items = Array.from(e.dataTransfer.items);
-    const allFiles: File[] = [];
+    const entries = items
+      .map((item) =>
+        typeof item.webkitGetAsEntry === "function"
+          ? item.webkitGetAsEntry()
+          : null
+      )
+      .filter((entry): entry is FileSystemEntry => entry !== null);
+    const hasDirectory = entries.some((entry) => entry.isDirectory);
 
-    // D7：使用 webkitGetAsEntry 支持文件夹递归
-    if (items.length > 0 && typeof items[0].webkitGetAsEntry === "function") {
-      const entries = items
-        .map((item) => item.webkitGetAsEntry())
-        .filter((entry): entry is FileSystemEntry => entry !== null);
+    if (!hasDirectory) {
+      // 没有文件夹：直接用 dataTransfer.files 读取，完全绕开会在 file:// 下
+      // 抛 EncodingError 的 entry.file() 路径（拖拽普通文件 bug 修复点）
+      setFolderDropUnsupported(false);
+      handleFiles(plainFiles);
+      return;
+    }
 
+    // 含文件夹：走 entry 递归读取（D7，在线版 http(s) 下可用）。
+    // file:// 下递归会抛错，捕获后降级提示，不崩、不静默失败。
+    try {
+      const allFiles: File[] = [...plainFiles];
       for (const entry of entries) {
-        if (entry.isFile) {
-          const fileEntry = entry as FileSystemFileEntry;
-          if (isExcelFile(fileEntry.name)) {
-            const file = await new Promise<File>((resolve, reject) => {
-              fileEntry.file(resolve, reject);
-            });
-            allFiles.push(file);
-          }
-        } else if (entry.isDirectory) {
+        if (entry.isDirectory) {
           const dirFiles = await readDirectoryEntries(
             entry as FileSystemDirectoryEntry
           );
           allFiles.push(...dirFiles);
         }
       }
-    } else {
-      // 降级：直接从 dataTransfer.files 取
-      allFiles.push(...Array.from(e.dataTransfer.files));
+      setFolderDropUnsupported(false);
+      handleFiles(allFiles);
+    } catch {
+      setFolderDropUnsupported(true);
     }
-
-    handleFiles(allFiles);
   };
 
   // 文件 input change
@@ -165,9 +176,9 @@ export default function UploadZone({ onFiles, loading }: UploadZoneProps) {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "border-2 border-dashed rounded-lg p-8 text-center transition-colors bg-card",
+        "border-2 border-dashed rounded-lg p-8 text-center transition-colors bg-secondary",
         dragOver
-          ? "border-primary bg-secondary shadow-sm cursor-copy"
+          ? "border-primary shadow-sm cursor-copy"
           : "border-border",
         loading && "pointer-events-none opacity-60"
       )}
@@ -196,6 +207,12 @@ export default function UploadZone({ onFiles, loading }: UploadZoneProps) {
       {!loading && ignoredCount > 0 && (
         <p className="text-xs text-status-warn-fg mb-4">
           已忽略 {ignoredCount} 个非 Excel 文件（仅接受 .xlsx / .xls）
+        </p>
+      )}
+      {/* file:// 下拖拽文件夹会被浏览器阻止读取，提示改用按钮 */}
+      {!loading && folderDropUnsupported && (
+        <p className="text-xs text-status-warn-fg mb-4">
+          file:// 下暂不支持文件夹拖拽，请点"选择文件夹"按钮
         </p>
       )}
 

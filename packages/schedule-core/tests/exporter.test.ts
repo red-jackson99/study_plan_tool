@@ -4,7 +4,7 @@
  * 覆盖：
  *   E1  buildWorkbook — 13 列结构/列名/列序/列宽
  *   E2  buildWorkbook — 课程名称列 wrapText 属性
- *   E3  buildWorkbook — 列 9/13 恒为空（studyRecordId / docRecordId）
+ *   E3  buildWorkbook — 列 12/13 恒为空（studyRecordId / docRecordId）
  *   E4  buildWorkbook — 日期格式（yyyy/mm/dd 字符串直接写入，不重走 Date）
  *   E5  buildWorkbook — 表头行加粗
  *   E6  validateExport — ambiguous 阻止（BlockedByAmbiguousError，附清单）
@@ -23,6 +23,8 @@ import {
   workbookToBuffer,
   validateExport,
   BlockedByAmbiguousError,
+  BlockedByEmptyNameError,
+  BlockedByInvalidPhoneError,
 } from "../src/exporter.js";
 import { COLUMNS, COLUMN_COUNT } from "../src/vertical-schema.js";
 import type { ScheduleRecord } from "../src/types.js";
@@ -107,11 +109,11 @@ describe("E1 buildWorkbook — 13 列结构", () => {
 });
 
 // ----------------------------------------------------------------
-// E2 课程名称列 wrapText
+// E2 课程名称列去折行
 // ----------------------------------------------------------------
 
-describe("E2 buildWorkbook — 课程名称列 wrapText", () => {
-  it("E2.1 课程名称含 \\n 时 wrapText 为 true", () => {
+describe("E2 buildWorkbook — 课程名称列去折行", () => {
+  it("E2.1 课程名称含 \\n 时 wrapText 为 false（导出去折行）", () => {
     const record = makeRecord({
       courseName: "【直播课程】【题型精析】-「学」\n-行测-言语理解-1",
     });
@@ -119,15 +121,28 @@ describe("E2 buildWorkbook — 课程名称列 wrapText", () => {
     const ws = wb.worksheets[0];
     // 数据行在第 2 行，课程名称列 index=6
     const cell = ws.getRow(2).getCell(6);
-    expect(cell.alignment?.wrapText).toBe(true);
+    expect(cell.alignment?.wrapText).toBe(false);
   });
 
-  it("E2.2 课程名称无 \\n 时 wrapText 仍为 true（统一设置）", () => {
+  it("E2.2 课程名称无 \\n 时 wrapText 同样为 false（统一设置）", () => {
     const record = makeRecord({ courseName: "行测言语理解第1讲" });
     const wb = buildWorkbook([record]);
     const ws = wb.worksheets[0];
     const cell = ws.getRow(2).getCell(6);
-    expect(cell.alignment?.wrapText).toBe(true);
+    expect(cell.alignment?.wrapText).toBe(false);
+  });
+
+  it("E2.3 课程名称含 \\n 时导出后单元格值不包含 \\n / \\r", () => {
+    const record = makeRecord({
+      courseName: "【直播课程】【题型精析】-「学」\n-行测-言语理解-1",
+    });
+    const wb = buildWorkbook([record]);
+    const ws = wb.worksheets[0];
+    const cell = ws.getRow(2).getCell(6);
+    const val = String(cell.value ?? "");
+    expect(val).not.toMatch(/[\r\n]/);
+    // 同时验证内容连续（换行被直接删除，不留空格）
+    expect(val).toBe("【直播课程】【题型精析】-「学」-行测-言语理解-1");
   });
 });
 
@@ -136,11 +151,11 @@ describe("E2 buildWorkbook — 课程名称列 wrapText", () => {
 // ----------------------------------------------------------------
 
 describe("E3 buildWorkbook — studyRecordId/docRecordId 恒为空", () => {
-  it("E3.1 即使 record 有 studyRecordId 值，导出列 9 仍为空", () => {
+  it("E3.1 即使 record 有 studyRecordId 值，导出列 12 仍为空", () => {
     const record = makeRecord({ studyRecordId: "should-be-empty" });
     const wb = buildWorkbook([record]);
     const ws = wb.worksheets[0];
-    const cell = ws.getRow(2).getCell(9);
+    const cell = ws.getRow(2).getCell(12);
     // ExcelJS 空单元格值为 null 或 undefined 或空字符串
     const val = cell.value;
     expect(val == null || val === "").toBe(true);
@@ -383,22 +398,22 @@ describe("E11 buildWorkbook — 前 8 列铁律", () => {
     }
   });
 
-  it("E11.3 学员手机号在第 10 列", () => {
+  it("E11.3 学员手机号在第 9 列", () => {
     const wb = buildWorkbook([makeRecord()]);
     const ws = wb.worksheets[0];
-    expect(ws.getRow(1).getCell(10).value).toBe("学员手机号");
+    expect(ws.getRow(1).getCell(9).value).toBe("学员手机号");
   });
 
-  it("E11.4 考试类型在第 11 列", () => {
+  it("E11.4 考试类型在第 10 列", () => {
     const wb = buildWorkbook([makeRecord()]);
     const ws = wb.worksheets[0];
-    expect(ws.getRow(1).getCell(11).value).toBe("考试类型");
+    expect(ws.getRow(1).getCell(10).value).toBe("考试类型");
   });
 
-  it("E11.5 科目在第 12 列", () => {
+  it("E11.5 科目在第 11 列", () => {
     const wb = buildWorkbook([makeRecord()]);
     const ws = wb.worksheets[0];
-    expect(ws.getRow(1).getCell(12).value).toBe("科目");
+    expect(ws.getRow(1).getCell(11).value).toBe("科目");
   });
 });
 
@@ -431,25 +446,25 @@ describe("E13 buildWorkbook — 多记录数据写入", () => {
     expect(ws.getRow(2).getCell(1).value).toBe("李四");
   });
 
-  it("E13.2 手机号列（列 10）值正确", () => {
+  it("E13.2 手机号列（列 9）值正确", () => {
     const record = makeRecord({ phone: "13900139000" });
     const wb = buildWorkbook([record]);
     const ws = wb.worksheets[0];
-    expect(ws.getRow(2).getCell(10).value).toBe("13900139000");
+    expect(ws.getRow(2).getCell(9).value).toBe("13900139000");
   });
 
-  it("E13.3 考试类型列（列 11）值正确", () => {
+  it("E13.3 考试类型列（列 10）值正确", () => {
     const record = makeRecord({ examType: "省考" });
     const wb = buildWorkbook([record]);
     const ws = wb.worksheets[0];
-    expect(ws.getRow(2).getCell(11).value).toBe("省考");
+    expect(ws.getRow(2).getCell(10).value).toBe("省考");
   });
 
-  it("E13.4 科目列（列 12）值正确", () => {
+  it("E13.4 科目列（列 11）值正确", () => {
     const record = makeRecord({ subject: "申论-综合分析" });
     const wb = buildWorkbook([record]);
     const ws = wb.worksheets[0];
-    expect(ws.getRow(2).getCell(12).value).toBe("申论-综合分析");
+    expect(ws.getRow(2).getCell(11).value).toBe("申论-综合分析");
   });
 
   it("E13.5 3 条记录时数据行数为 3", () => {
@@ -458,5 +473,166 @@ describe("E13 buildWorkbook — 多记录数据写入", () => {
     const ws = wb.worksheets[0];
     // 表头 + 3 条 = 4 行
     expect(ws.rowCount).toBe(4);
+  });
+});
+
+// ----------------------------------------------------------------
+// E14 validateExport — 学员姓名为空阻止（M4b I9 C1）
+// ----------------------------------------------------------------
+
+describe("E14 validateExport — 学员姓名为空阻止（M4b）", () => {
+  it("E14.1 存在 studentName 为空的记录时 ok=false + BlockedByEmptyNameError", () => {
+    const records = [
+      makeRecord({ studentName: "张三" }),
+      makeRecord({ studentName: "" }),
+    ];
+    const result = validateExport(records);
+    expect(result.ok).toBe(false);
+    expect(result.blockedError).toBeInstanceOf(BlockedByEmptyNameError);
+  });
+
+  it("E14.2 BlockedByEmptyNameError.emptyNameRecords 包含空姓名的记录", () => {
+    const emptyRecord = makeRecord({ studentName: "" });
+    const result = validateExport([emptyRecord]);
+    const err = result.blockedError as BlockedByEmptyNameError;
+    expect(err.emptyNameRecords.length).toBe(1);
+    expect(err.emptyNameRecords[0].studentName).toBe("");
+  });
+
+  it("E14.3 studentName 为纯空格时同样阻止", () => {
+    const result = validateExport([makeRecord({ studentName: "   " })]);
+    expect(result.ok).toBe(false);
+    expect(result.blockedError).toBeInstanceOf(BlockedByEmptyNameError);
+  });
+
+  it("E14.4 多条空姓名记录均被收集", () => {
+    const records = [
+      makeRecord({ studentName: "" }),
+      makeRecord({ studentName: "正常学员" }),
+      makeRecord({ studentName: "" }),
+    ];
+    const result = validateExport(records);
+    const err = result.blockedError as BlockedByEmptyNameError;
+    expect(err.emptyNameRecords.length).toBe(2);
+  });
+
+  it("E14.5 ambiguous 优先级高于姓名空（先检查 ambiguous）", () => {
+    // 同时有 ambiguous 和空姓名，应返回 BlockedByAmbiguousError
+    const records = [
+      makeRecord({ ambiguous: true, studentName: "" }),
+    ];
+    const result = validateExport(records);
+    expect(result.blockedError).toBeInstanceOf(BlockedByAmbiguousError);
+  });
+
+  it("E14.6 所有姓名非空时不阻止（正常放行或警告）", () => {
+    const records = [
+      makeRecord({ studentName: "张三" }),
+      makeRecord({ studentName: "李四" }),
+    ];
+    const result = validateExport(records);
+    // ok=true（允许导出），不抛 BlockedByEmptyNameError
+    expect(result.ok).toBe(true);
+    expect(result.blockedError).toBeUndefined();
+  });
+
+  it("E14.7 空记录列表不阻止（无记录无姓名问题）", () => {
+    const result = validateExport([]);
+    expect(result.ok).toBe(true);
+  });
+
+  it("E14.8 姓名空阻止时 missingStats 不存在", () => {
+    const result = validateExport([makeRecord({ studentName: "" })]);
+    expect(result.ok).toBe(false);
+    expect(result.missingStats).toBeUndefined();
+  });
+});
+
+// ----------------------------------------------------------------
+// E15 validateExport — 手机号格式非法阻止（规则决策表 V3 扩展）
+// ----------------------------------------------------------------
+
+describe("E15 validateExport — 手机号格式非法阻止", () => {
+  it("E15.1 非空非法手机号 → ok=false + BlockedByInvalidPhoneError", () => {
+    const records = [
+      makeRecord({ phone: "138001380" }), // 位数不足
+    ];
+    const result = validateExport(records);
+    expect(result.ok).toBe(false);
+    expect(result.blockedError).toBeInstanceOf(BlockedByInvalidPhoneError);
+  });
+
+  it("E15.2 BlockedByInvalidPhoneError.invalidPhoneRecords 含正确记录", () => {
+    const badRecord = makeRecord({ phone: "12345" });
+    const result = validateExport([badRecord]);
+    const err = result.blockedError as BlockedByInvalidPhoneError;
+    expect(err.invalidPhoneRecords.length).toBe(1);
+    expect(err.invalidPhoneRecords[0].phone).toBe("12345");
+  });
+
+  it("E15.3 多条非法手机号均被收集", () => {
+    const records = [
+      makeRecord({ phone: "138001380" }),   // 位数不足
+      makeRecord({ phone: "13800138000" }), // 合法，不收集
+      makeRecord({ phone: "11012345678" }), // 非法开头
+    ];
+    const result = validateExport(records);
+    expect(result.ok).toBe(false);
+    const err = result.blockedError as BlockedByInvalidPhoneError;
+    expect(err.invalidPhoneRecords.length).toBe(2);
+  });
+
+  it("E15.4 空手机号仍走 missingPhone 警告（ok=true）", () => {
+    const records = [
+      makeRecord({ phone: "" }), // 空：警告放行，不进非法判定
+    ];
+    const result = validateExport(records);
+    expect(result.ok).toBe(true);
+    expect(result.missingStats?.missingPhone).toBe(1);
+    expect(result.missingStats?.hasWarning).toBe(true);
+  });
+
+  it("E15.5 仅空格的手机号视为空 → 警告放行（ok=true）", () => {
+    // phone=" " trim 后为空，不进非法判定
+    const records = [makeRecord({ phone: " " })];
+    // 注意：" " trim 后是空串，但 !r.phone 对 " " 是 false（非空字符串），
+    // 所以需要看 exporter 的精确条件：r.phone && r.phone.trim() !== "" && !isValidPhone(r.phone)
+    // " ".trim() === "" → 不进入非法判定 → 走 missingPhone 路径（!r.phone 为 false，
+    // 但 missingPhone 判断 !r.phone 也为 false → missingPhone 不加 1）
+    // 实际：" " 既不是非法手机号，也不被 !r.phone 捕捉，不影响警告 — ok=true
+    const result = validateExport(records);
+    expect(result.ok).toBe(true);
+    expect(result.blockedError).toBeUndefined();
+  });
+
+  it("E15.6 阻断优先级：ambiguous > emptyName > invalidPhone", () => {
+    // 同时有 ambiguous、空姓名、非法手机号，应返回 BlockedByAmbiguousError
+    const records = [
+      makeRecord({ ambiguous: true, studentName: "", phone: "bad" }),
+    ];
+    const result = validateExport(records);
+    expect(result.blockedError).toBeInstanceOf(BlockedByAmbiguousError);
+  });
+
+  it("E15.7 emptyName 优先级高于 invalidPhone", () => {
+    // 有空姓名 + 非法手机号，无 ambiguous，应返回 BlockedByEmptyNameError
+    const records = [
+      makeRecord({ studentName: "", phone: "bad" }),
+    ];
+    const result = validateExport(records);
+    expect(result.blockedError).toBeInstanceOf(BlockedByEmptyNameError);
+  });
+
+  it("E15.8 合法手机号不阻止（正常放行）", () => {
+    const records = [makeRecord({ phone: "13800138000" })];
+    const result = validateExport(records);
+    expect(result.ok).toBe(true);
+    expect(result.blockedError).toBeUndefined();
+  });
+
+  it("E15.9 非法手机号阻止时 missingStats 不存在", () => {
+    const result = validateExport([makeRecord({ phone: "bad" })]);
+    expect(result.ok).toBe(false);
+    expect(result.missingStats).toBeUndefined();
   });
 });

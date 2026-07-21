@@ -405,6 +405,9 @@ function extractRecords(
         const rawName = rawText;
         const cleanName = labelResult.cleanName;
 
+        // 科目：直接使用 extractLabels 的字面值（新格式取第2个【】内容，旧格式为空）
+        const subject = labelResult.subject;
+
         // M2：调用 classifier 识别课程类型
         const courseType = classify(cleanName);
         const ambiguous = courseType === "ambiguous";
@@ -429,7 +432,7 @@ function extractRecords(
           studyRecordId: "",
           phone: "", // 由调用方填充
           examType: labelResult.examType,
-          subject: labelResult.subject,
+          subject,
           docRecordId: "",
           rawName,
           ambiguous,

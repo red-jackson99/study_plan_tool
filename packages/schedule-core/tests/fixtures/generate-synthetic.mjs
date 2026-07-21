@@ -472,6 +472,218 @@ function generateSyn08() {
   }, 'synthetic-08-empty-first-sheet.expected.json');
 }
 
+// ====== SYN-17：文件名不规范场景（V-CR9/C3/M4b） ======
+// 覆盖规则：C3（去扩展名=群名，首个 `-` 前=姓名），V-CR9（文件名不规范容错）
+// 场景：6 种文件名边界——无 `-`、`-` 开头、手机号在最前、多 `-`、纯数字、含括号特殊字符
+// 注：此 fixture 为纯 JSON（无对应 xlsx），供 parseFileName() 单测直接引用
+// 期望 JSON 已存在于 synthetic-17-filename-irregular.expected.json，此处仅重新写入保持幂等
+function generateSyn17() {
+  saveExpected(
+    {
+      _description: 'SYN-17：文件名不规范场景——手机号提取、姓名派生边界（V-CR9/C3）',
+      _fixtures: [
+        {
+          id: '17-A',
+          scenario: 'no-hyphen',
+          filename: '全流程领航26届.xlsx',
+          derivedStudentName: '',
+          derivedGroupName: '全流程领航26届',
+          expectedPhone: '',
+          phoneConfidence: 'missing',
+          note: "无 '-'，姓名派生为空（退化），群名=去扩展名全名；手机号无，提取失败",
+        },
+        {
+          id: '17-B',
+          scenario: 'hyphen-at-start',
+          filename: '-13800138001-全流程.xlsx',
+          derivedStudentName: '',
+          derivedGroupName: '-13800138001-全流程',
+          expectedPhone: '13800138001',
+          phoneConfidence: 'normal',
+          note: "'-' 开头，第一个 '-' 前无内容，姓名派生为空；群名含手机号，提取正常",
+        },
+        {
+          id: '17-C',
+          scenario: 'phone-before-name',
+          filename: '13800138002-张九-领航班.xlsx',
+          derivedStudentName: '13800138002',
+          derivedGroupName: '13800138002-张九-领航班',
+          expectedPhone: '13800138002',
+          phoneConfidence: 'normal',
+          note: '手机号在最前，第一个 "-" 前得到手机号而非姓名（退化，C3 不猜测）；群名含手机号提取正常',
+        },
+        {
+          id: '17-D',
+          scenario: 'multi-hyphen',
+          filename: '孙十-13800138004-国考-申论冲刺班.xlsx',
+          derivedStudentName: '孙十',
+          derivedGroupName: '孙十-13800138004-国考-申论冲刺班',
+          expectedPhone: '13800138004',
+          phoneConfidence: 'normal',
+          note: "多个 '-'，姓名仍取第一个 '-' 前；手机号正确提取",
+        },
+        {
+          id: '17-E',
+          scenario: 'pure-digits',
+          filename: '20260718.xlsx',
+          derivedStudentName: '',
+          derivedGroupName: '20260718',
+          expectedPhone: '',
+          phoneConfidence: 'missing',
+          note: "纯数字文件名，无 '-'，姓名派生为空；群名中 '20260718' 仅 8 位不满足 1[3-9]\\d{9}，手机号空",
+        },
+        {
+          id: '17-F',
+          scenario: 'special-chars-in-name',
+          filename: '赵六（国考）-18700000003-高级班.xlsx',
+          derivedStudentName: '赵六（国考）',
+          derivedGroupName: '赵六（国考）-18700000003-高级班',
+          expectedPhone: '18700000003',
+          phoneConfidence: 'normal',
+          note: "含中文括号，第一个 '-' 仍为分隔符，括号不影响切分",
+        },
+      ],
+      _step2Behavior: {
+        description: '以上各场景在 Step2 的预期行为',
+        rules: [
+          'derivedStudentName 作为姓名输入框的初始默认值（可能为空）',
+          'derivedGroupName 作为群名输入框的初始默认值',
+          'expectedPhone 作为手机号回显的初始值（提取失败时显示空并高亮）',
+          '姓名为空时，输入框显示必填提示（红框/星号），用户可手动补填',
+          '补填姓名后流程可正常进入 Step3 并导出（V-CR9）',
+        ],
+      },
+    },
+    'synthetic-17-filename-irregular.expected.json'
+  );
+}
+
+// ====== SYN-18：群名改后手机号重提场景（V-CR4/V3/J10/M4b） ======
+// 覆盖规则：V-CR4（群名改后手机号重提）、V3（取最后一个）、J10（词边界）、C2（Step3 也触发）
+// 场景：9 个细分场景——无号→有号、有号→无号、单号→多号、多号→单号、词边界防误截×2、
+//       批量行独立、Step3 联动重提
+// 注：此 fixture 为纯 JSON，供 phone.ts 单测及 Step2/Step3 集成测试引用
+// 期望 JSON 已存在于 synthetic-18-groupname-phone-retrigger.expected.json，此处幂等写入
+function generateSyn18() {
+  saveExpected(
+    {
+      _description: 'SYN-18：群名改后手机号重提场景（V-CR4/V3/J10）——Step2 联动重提边界',
+      _fixtures: [
+        {
+          id: '18-A',
+          scenario: 'no-phone-to-has-phone',
+          initialGroupName: '张三-无号群',
+          updatedGroupName: '张三-18900000001-新群名',
+          expectedPhone: '18900000001',
+          phoneConfidence: 'normal',
+          note: '群名从无号改为有号，重提成功回填；高亮提示应消失',
+        },
+        {
+          id: '18-B',
+          scenario: 'has-phone-to-no-phone',
+          initialGroupName: '李四-13800138001-A班',
+          updatedGroupName: '李四-无号群名',
+          expectedPhone: '',
+          phoneConfidence: 'missing',
+          note: '群名从有号改为无号，重提失败，手机号清空高亮',
+        },
+        {
+          id: '18-C',
+          scenario: 'single-phone-to-multi-phone',
+          initialGroupName: '王五-13800138001-A班',
+          updatedGroupName: '13800138001-王五-18900000002-领航群',
+          expectedPhone: '18900000002',
+          phoneConfidence: 'multi',
+          note: '单号改为多号，按 V3 取最后一个（18900000002 在最后）',
+        },
+        {
+          id: '18-D',
+          scenario: 'multi-phone-to-single-phone',
+          initialGroupName: '13800138001-赵六-18700000003-领航群',
+          updatedGroupName: '赵六-18700000003-精英班',
+          expectedPhone: '18700000003',
+          phoneConfidence: 'normal',
+          note: '多号改为单号，提取成功；confidence 从 multi 降回 normal',
+        },
+        {
+          id: '18-E',
+          scenario: 'phone-in-middle-to-phone-at-end',
+          initialGroupName: '张三13800138000全流程服务群',
+          updatedGroupName: '全流程服务群-张三-18800000001',
+          expectedPhone: '18800000001',
+          phoneConfidence: 'normal',
+          note: '群名重构，末尾加手机号，提取新号',
+        },
+        {
+          id: '18-F',
+          scenario: 'word-boundary-no-match',
+          initialGroupName: '张三-无号群',
+          updatedGroupName: '张三-138001380012345',
+          expectedPhone: '',
+          phoneConfidence: 'missing',
+          note: 'J10 词边界：138001380012345 为 15 位超长数字，不单独匹配 11 位段，提取失败',
+        },
+        {
+          id: '18-G',
+          scenario: 'word-boundary-adjacent-digits',
+          initialGroupName: '张三-无号群',
+          updatedGroupName: '群123138001380001号456',
+          expectedPhone: '',
+          phoneConfidence: 'missing',
+          note: "J10 词边界：138001380001 被 '123' 和 '456' 包夹，不满足词边界，提取失败",
+        },
+        {
+          id: '18-H',
+          scenario: 'batch-row-isolation',
+          description: '批量场景：各行群名独立修改，重提不串扰',
+          rows: [
+            {
+              rowIndex: 0,
+              filename: '张三-13800138001-A班.xlsx',
+              updatedGroupName: '张三-18800000001-新群',
+              expectedPhone: '18800000001',
+              note: '只有第 0 行触发重提',
+            },
+            {
+              rowIndex: 1,
+              filename: '李四-13800138002-B班.xlsx',
+              updatedGroupName: null,
+              expectedPhone: '13800138002',
+              note: '第 1 行未修改，手机号仍为原始提取值',
+            },
+            {
+              rowIndex: 2,
+              filename: '王五-13800138003-C班.xlsx',
+              updatedGroupName: null,
+              expectedPhone: '13800138003',
+              note: '第 2 行未修改，手机号仍为原始提取值',
+            },
+          ],
+        },
+        {
+          id: '18-I',
+          scenario: 'step3-groupname-retrigger',
+          description: 'Step3 中修改群名（C2 决策），手机号联动重提',
+          step: 'Step3（预览表格列 2 可编辑，C2 决策已确认）',
+          initialGroupName: '钱七-13800138005-C班',
+          updatedGroupName: '钱七-19900000005-D班',
+          expectedPhone: '19900000005',
+          phoneConfidence: 'normal',
+          note: 'Step3 改群名同样触发重提，与 Step2 行为一致（C2）',
+        },
+      ],
+      _validationRules: {
+        phoneRegex: '1[3-9]\\d{9}',
+        multiMatchPolicy: '取最后一个匹配（V3）',
+        wordBoundaryPolicy: '数字词边界：手机号前后不能紧邻数字字符（J10），防止从超长数字串误截',
+        failureBehavior: '提取失败时手机号留空，界面高亮提示（V-CR4）',
+        retriggerTiming: '群名输入框失焦（blur）或防抖（debounce）后触发，不要求逐字符实时',
+      },
+    },
+    'synthetic-18-groupname-phone-retrigger.expected.json'
+  );
+}
+
 // ====== 主执行 ======
 console.log('开始生成合成样例...\n');
 
@@ -483,6 +695,8 @@ generateSyn05();
 generateSyn06();
 generateSyn07();
 generateSyn08();
+generateSyn17();
+generateSyn18();
 
 console.log('\n全部合成样例生成完毕。');
 console.log('请确认输出文件在：', __dirname);

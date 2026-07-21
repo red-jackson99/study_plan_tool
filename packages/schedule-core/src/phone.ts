@@ -1,5 +1,5 @@
 /**
- * 手机号提取（V3 / D10）
+ * 手机号提取 + 格式校验（V3 / D10）
  *
  * 规则：
  * - 来源：学员群名称
@@ -8,6 +8,7 @@
  *   （如 `182216628160` 不得截出 `18221662816`）
  * - 多匹配取最后一个（样例中手机号在群名末尾）
  * - 提取失败：phone 为空字符串，success = false，UI 高亮提示
+ * - isValidPhone：锚定全串的格式校验，用于手动输入验证（非空非法 → 阻止导出）
  */
 
 import type { PhoneExtractResult } from "./types.js";
@@ -19,6 +20,21 @@ import type { PhoneExtractResult } from "./types.js";
  * 确保 11 位手机号不从 12+ 位连续数字串中误截
  */
 const PHONE_REGEX = /(?<!\d)1[3-9]\d{9}(?!\d)/g;
+
+/**
+ * 校验手机号格式（整串锚定）
+ *
+ * 规则决策表 V3 扩展：手动输入的手机号格式校验
+ *   - 合法：中国大陆 11 位手机号，1[3-9] 开头，后接 9 位数字
+ *   - 空字符串返回 false（调用方按"空串不进此校验"处理警告级逻辑）
+ *   - 首尾空格自动 trim 后再匹配
+ *
+ * @param value 待校验的手机号字符串
+ * @returns boolean — true 表示合法
+ */
+export function isValidPhone(value: string): boolean {
+  return /^1[3-9]\d{9}$/.test(value.trim());
+}
 
 /**
  * 从学员群名称提取手机号（V3 / D10）

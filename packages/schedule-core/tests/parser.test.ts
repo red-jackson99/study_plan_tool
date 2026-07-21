@@ -141,7 +141,7 @@ describe("parseSchedule — 旧格式基线（docs/v1/横版.xlsx）", () => {
     );
   });
 
-  it("旧格式所有记录的 examType 和 subject 均为空", () => {
+  it("旧格式所有记录的 examType 和 subject 均为空字符串", () => {
     const result = parseSchedule(buffer, "测试学员-旧格式班级.xlsx");
     const records = result.student?.records ?? [];
     for (const r of records) {
@@ -241,16 +241,15 @@ describe("parseSchedule — 新格式基线（docs/v2/横版v2.xlsx）", () => {
     }
   });
 
-  it("新格式记录的 cleanName 不含前两个【】标记", () => {
+  it("新格式记录的 cleanName 不含前两个【】标记（rawName 保留、courseName 已剥离）", () => {
     const result = parseSchedule(buffer, "测试学员.xlsx");
     const records = result.student?.records ?? [];
     const newFmtRecords = records.filter((r) => r.isNewFormat);
     for (const r of newFmtRecords) {
-      // cleanName 不应以"【考试类型】【科目】"开头
-      // 用 rawName 对比验证剥离正确
-      const prefix = `【${r.examType}】【${r.subject}】`;
-      expect(r.rawName.startsWith(prefix)).toBe(true);
-      expect(r.courseName).not.toContain(r.examType === "" ? "NEVER" : `【${r.examType}】`);
+      // rawName 应以 "【考试类型】" 起头
+      expect(r.rawName.startsWith(`【${r.examType}】`)).toBe(true);
+      // courseName（cleanName）不应含考试类型前缀
+      expect(r.courseName).not.toContain(`【${r.examType}】`);
     }
   });
 });

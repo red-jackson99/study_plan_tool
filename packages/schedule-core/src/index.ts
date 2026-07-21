@@ -7,7 +7,7 @@ export * from "./types.js";
 export * from "./vertical-schema.js";
 export * from "./config.js";
 export { parseSchedule, extractLabels } from "./parser.js";
-export { extractPhone } from "./phone.js";
+export { extractPhone, isValidPhone } from "./phone.js";
 export { classify } from "./classifier.js";
 export { generateScripts } from "./scripts.js";
 export type { ScriptResult } from "./scripts.js";
@@ -18,5 +18,7 @@ export {
   workbookToBuffer,
   validateExport,
   BlockedByAmbiguousError,
+  BlockedByEmptyNameError,
+  BlockedByInvalidPhoneError,
 } from "./exporter.js";
 export type { MissingFieldStats, ValidationResult } from "./exporter.js";

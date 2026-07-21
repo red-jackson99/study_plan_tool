@@ -1,19 +1,23 @@
 /**
  * EditableCell — 可编辑单元格子组件
  *
- * 三种视觉状态：
+ * 四态视觉状态（v2.3 规范）：
  *   - disabled：学习记录ID / 文档记录id，灰底不可点击
- *   - editable-empty：可编辑但值为空（解析失败），黄底 + Tooltip
- *   - editable-normal：可编辑且有值，淡蓝底
+ *   - editable-empty：可编辑但值为空（解析失败），黄底 + Tooltip，hover 不变色
+ *   - editable-normal（有值）：白底 bg-card，hover 时 bg-editable-hover-bg（极淡浅青）
  *   - editing：输入态，白底 Input
  *
- * ambiguous 行整行红底由 ResultTable 的行级 className 覆盖。
+ * ambiguous 行整行红底由 ResultTable 的行级 className 覆盖，hover 不变色（阻止级）。
  * 此组件不感知 ambiguous（由父层传入 rowFail 控制是否禁止编辑）。
+ *
+ * v2.3 变更：有值可编辑格底色从 bg-editable-normal-bg（淡青）改为 bg-card（白）
+ *            并新增 hover:bg-editable-hover-bg（极淡浅青），空值格 hover 不变。
  */
 
 import React, { useState, useRef, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Tooltip,
   TooltipContent,
@@ -27,8 +31,13 @@ interface EditableCellProps {
   rowFail?: boolean;
   onChange?: (newValue: string) => void;
   className?: string;
-  /** 话术列需要换行展示 */
+  /**
+   * 话术列（script）：编辑态用 Textarea 多行展开，展示态仍单行截断。
+   * 注意：multiline 只影响编辑态，不影响展示态的折行行为（展示态一律单行）。
+   */
   multiline?: boolean;
+  /** 可选前缀节点（如课程名称列的彩色类型徽章） */
+  prefix?: React.ReactNode;
 }
 
 export default function EditableCell({
@@ -38,10 +47,12 @@ export default function EditableCell({
   onChange,
   className,
   multiline = false,
+  prefix,
 }: EditableCellProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const inputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const isEmpty = !value;
 
@@ -50,9 +61,15 @@ export default function EditableCell({
     if (!editable) return;
     setDraft(value);
     setEditing(true);
-    // 下一帧聚焦
-    setTimeout(() => inputRef.current?.focus(), 0);
-  }, [editable, value]);
+    // 下一帧聚焦（input 或 textarea）
+    setTimeout(() => {
+      if (multiline) {
+        textareaRef.current?.focus();
+      } else {
+        inputRef.current?.focus();
+      }
+    }, 0);
+  }, [editable, value, multiline]);
 
   // 保存并退出编辑态
   const handleBlur = useCallback(() => {
@@ -74,7 +91,7 @@ export default function EditableCell({
     [value]
   );
 
-  // 置灰不可编辑（列 9 学习记录ID / 列 13 文档记录id）
+  // 置灰不可编辑（列 12 学习记录ID / 列 13 文档记录id）
   // VIS-01：rowFail=true 时整行红底优先，置灰列须继承行级红底而非灰底
   if (!editable) {
     return (
@@ -94,8 +111,22 @@ export default function EditableCell({
     );
   }
 
-  // 编辑态：Input
+  // 编辑态：Input（单行）或 Textarea（multiline，如话术列）
   if (editing) {
+    if (multiline) {
+      return (
+        <td className={cn("px-1 py-1 text-sm", className)}>
+          <Textarea
+            ref={textareaRef}
+            value={draft}
+            rows={4}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={handleBlur}
+            className="border-0 bg-background focus-visible:ring-2 focus-visible:ring-ring text-sm whitespace-pre-wrap resize-none"
+          />
+        </td>
+      );
+    }
     return (
       <td className={cn("px-1 py-1 text-sm", className)}>
         <Input
@@ -110,13 +141,14 @@ export default function EditableCell({
     );
   }
 
-  // 展示态
-  // rowFail 行整行已有红底，可编辑单元格不叠加黄底（红底优先级更高）
+  // 展示态（v2.3：所有列一律单行截断，禁止折行）
+  // rowFail 行整行已有红底，可编辑单元格继承行底（不叠加黄底）
+  // 有值可编辑格：白底 bg-card + hover 极淡浅青；空值格：黄底，hover 不变
   const cellBg = rowFail
-    ? "" // 继承行级红底
+    ? "" // 继承行级红底，不叠加任何 hover 变色
     : isEmpty
-    ? "bg-editable-bg"
-    : "bg-editable-normal-bg";
+    ? "bg-editable-bg" // 空值：琥珀黄，hover 不变（警告语义不可被 hover 覆盖）
+    : "bg-card hover:bg-editable-hover-bg"; // 有值：白底 + hover 极淡浅青
 
   const cellText = rowFail
     ? "text-status-fail-fg"
@@ -128,16 +160,21 @@ export default function EditableCell({
     <td
       onClick={handleClick}
       className={cn(
-        "px-3 py-2 text-sm cursor-text transition-colors",
+        "px-3 py-2 text-sm cursor-text transition-colors whitespace-nowrap overflow-hidden",
         cellBg,
         cellText,
-        multiline && "whitespace-pre-wrap break-words min-w-[200px]",
-        !multiline && "truncate max-w-[160px]",
         className
       )}
-      title={!multiline ? value : undefined}
+      title={value || undefined}
     >
-      {value || (
+      {prefix ? (
+        <div className="flex items-center gap-1.5 whitespace-nowrap overflow-hidden">
+          {prefix}
+          <span className="truncate">{value}</span>
+        </div>
+      ) : value ? (
+        <span className="truncate block">{value}</span>
+      ) : (
         <span className="text-xs select-none text-status-warn-badge opacity-80">
           ⚠ 空
         </span>

@@ -10,7 +10,7 @@
  */
 
 /** Schema 版本号（改列定义时同步升版） */
-export const SCHEMA_VERSION = "2.0.0";
+export const SCHEMA_VERSION = "2.3.0";
 
 /** 列宽单位：wch（字符宽度，ExcelJS column.width 约定） */
 export interface ColumnDef {
@@ -40,47 +40,49 @@ export const COLUMNS: readonly ColumnDef[] = [
     index: 1,
     name: "学员姓名",
     width: 12,
-    editable: true,
+    editable: false,
     field: "studentName",
-    note: "硬约束：必须是第 1 列",
+    note: "硬约束：必须是第 1 列；M4b Step2 可编辑；Step3 只读（反馈1/J21）",
   },
   {
     index: 2,
     name: "学员群名称",
     width: 38,
-    editable: true,
+    editable: false,
     field: "groupName",
-    note: "手机号提取的来源列",
+    note: "手机号提取的来源列；M4b Step2 可编辑；Step3 只读（反馈1/J21）",
   },
   {
     index: 3,
     name: "授课时间",
     width: 13,
-    editable: true,
+    editable: false,
     field: "date",
-    note: "日期格式 yyyy/mm/dd；= 学习计划[学习日期]",
+    note: "日期格式 yyyy/mm/dd；= 学习计划[学习日期]；解析派生，只读",
   },
   {
     index: 4,
     name: "星期",
     width: 9,
-    editable: true,
+    editable: false,
     field: "weekday",
+    note: "解析派生，只读",
   },
   {
     index: 5,
     name: "时间段",
     width: 15,
-    editable: true,
+    editable: false,
     field: "timeslot",
+    note: "解析派生，只读",
   },
   {
     index: 6,
     name: "课程名称",
     width: 50,
-    editable: true,
+    editable: false,
     field: "courseName",
-    note: "= 学习计划[课程内容]；剥离新增标记后的内容",
+    note: "= 学习计划[课程内容]；剥离新增标记后的内容；Step3 只读（反馈1/J21）",
   },
   {
     index: 7,
@@ -99,22 +101,14 @@ export const COLUMNS: readonly ColumnDef[] = [
   // ---- 第 9–13 列（学习计划系统新增，只能追加在此） ----
   {
     index: 9,
-    name: "学习记录ID",
-    width: 12,
+    name: "学员手机号",
+    width: 15,
     editable: false,
-    field: "studyRecordId",
-    note: "导出时恒为空，学习计划系统回填",
+    field: "phone",
+    note: "自动提取；Step2 可编辑；Step3 只读（反馈1/J21）",
   },
   {
     index: 10,
-    name: "学员手机号",
-    width: 15,
-    editable: true,
-    field: "phone",
-    note: "自动提取 + 可编辑",
-  },
-  {
-    index: 11,
     name: "考试类型",
     width: 10,
     editable: true,
@@ -122,12 +116,20 @@ export const COLUMNS: readonly ColumnDef[] = [
     note: "从新格式第 1 个【】提取，可编辑",
   },
   {
-    index: 12,
+    index: 11,
     name: "科目",
     width: 20,
     editable: true,
     field: "subject",
     note: "从新格式第 2 个【】提取，可编辑",
+  },
+  {
+    index: 12,
+    name: "学习记录ID",
+    width: 12,
+    editable: false,
+    field: "studyRecordId",
+    note: "导出时恒为空，学习计划系统回填",
   },
   {
     index: 13,

@@ -1,9 +1,9 @@
 /**
- * 手机号提取单测（V3 / D10）
+ * 手机号提取 + 格式校验单测（V3 / D10）
  */
 
 import { describe, it, expect } from "vitest";
-import { extractPhone } from "../src/phone.js";
+import { extractPhone, isValidPhone } from "../src/phone.js";
 
 describe("extractPhone", () => {
   // --- 正常提取 ---
@@ -92,5 +92,94 @@ describe("extractPhone", () => {
     const result = extractPhone("群名-18221662816-备注");
     expect(result.success).toBe(true);
     expect(result.phone).toBe("18221662816");
+  });
+});
+
+// ----------------------------------------------------------------
+// isValidPhone — 格式校验（规则决策表 V3 扩展）
+// ----------------------------------------------------------------
+
+describe("isValidPhone", () => {
+  // --- 合法手机号 ---
+  it("合法 13 开头 11 位 → true", () => {
+    expect(isValidPhone("13800138000")).toBe(true);
+  });
+
+  it("合法 15 开头 11 位 → true", () => {
+    expect(isValidPhone("15012345678")).toBe(true);
+  });
+
+  it("合法 18 开头 11 位 → true", () => {
+    expect(isValidPhone("18221662816")).toBe(true);
+  });
+
+  it("合法 19 开头 11 位 → true", () => {
+    expect(isValidPhone("19912341234")).toBe(true);
+  });
+
+  it("合法 17 开头 11 位 → true", () => {
+    expect(isValidPhone("17700000000")).toBe(true);
+  });
+
+  // --- 首尾空格 ---
+  it("首尾有空格时 trim 后合法 → true", () => {
+    expect(isValidPhone("  13800138000  ")).toBe(true);
+  });
+
+  // --- 位数不足 ---
+  it("10 位号码 → false", () => {
+    expect(isValidPhone("1380013800")).toBe(false);
+  });
+
+  it("9 位号码 → false", () => {
+    expect(isValidPhone("138001380")).toBe(false);
+  });
+
+  // --- 位数超长 ---
+  it("12 位号码 → false", () => {
+    expect(isValidPhone("138001380001")).toBe(false);
+  });
+
+  it("13 位号码 → false", () => {
+    expect(isValidPhone("1380013800012")).toBe(false);
+  });
+
+  // --- 非 1[3-9] 开头 ---
+  it("10 开头 11 位 → false", () => {
+    expect(isValidPhone("10012345678")).toBe(false);
+  });
+
+  it("11 开头 11 位 → false", () => {
+    expect(isValidPhone("11012345678")).toBe(false);
+  });
+
+  it("12 开头 11 位 → false", () => {
+    expect(isValidPhone("12012345678")).toBe(false);
+  });
+
+  it("20 开头 11 位 → false", () => {
+    expect(isValidPhone("20012345678")).toBe(false);
+  });
+
+  // --- 含非数字字符 ---
+  it("含连字符 → false", () => {
+    expect(isValidPhone("138-0013-8000")).toBe(false);
+  });
+
+  it("含字母 → false", () => {
+    expect(isValidPhone("1380013800a")).toBe(false);
+  });
+
+  it("含空格（中间）→ false", () => {
+    expect(isValidPhone("138 00138000")).toBe(false);
+  });
+
+  // --- 空串 ---
+  it("空字符串 → false", () => {
+    expect(isValidPhone("")).toBe(false);
+  });
+
+  it("纯空格 → false", () => {
+    expect(isValidPhone("   ")).toBe(false);
   });
 });

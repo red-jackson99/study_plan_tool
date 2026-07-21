@@ -4,131 +4,253 @@
 
 @layer base {
   /* ============================================================
-     apps/converter/src/index.css — 主题 token
-     中公课表转换工具  v1.0  (theme-tokens.md 落地)
+     apps/converter/src/index.css  —  :root（明亮模式）
+     中公课表转换工具主题 token  v2.1（青绿主题 + 参考系统对照升级）
      ============================================================ */
+
   :root {
-    /* ---------- 基础色板（品牌蓝主色） ---------- */
-    --background:         0 0% 98%;
-    --foreground:         222 20% 14%;
+    /* ---------- 基础色板（品牌青绿主色 #409595） ---------- */
+    --background:        180 8% 97%;        /* 页面底色：带极轻青调的近白 ≈#f4f8f8（参考同类系统 $bg-page） */
+    --foreground:        180 15% 12%;       /* 正文：深青灰 ≈#1a2323，与主色同色温；可替换为 0 0% 12% 中性版本 */
 
-    --card:               0 0% 100%;
-    --card-foreground:    222 20% 14%;
+    --card:              0 0% 100%;         /* 卡片/面板背景：纯白 */
+    --card-foreground:   180 15% 12%;
 
-    --popover:            0 0% 100%;
-    --popover-foreground: 222 20% 14%;
+    --popover:           0 0% 100%;
+    --popover-foreground: 180 15% 12%;
 
-    /* 品牌主色：中公蓝 hsl(214 77% 42%) */
-    --primary:            214 77% 42%;
-    --primary-foreground: 0 0% 100%;
+    /* 品牌主色：中公青绿 #409595 = hsl(180 40% 42%)
+       hover 态参考：#3d8e8e（L 降 2%）或用 --accent（L 提 10%）；
+       参考同类系统 $primary-hover: #09a8a3（更高饱和版本，本规范用低饱和 accent 替代）*/
+    --primary:           180 40% 42%;
+    --primary-foreground: 0 0% 100%;        /* 白字；对比度约 3.5:1，满足 UI 控件 3:1，见第八节说明 */
 
-    --secondary:          214 40% 93%;
-    --secondary-foreground: 214 50% 28%;
+    /* 次级色：极淡青 #e9f6f6（≈参考系统 $primary-light: #E6F7F6），大面积底色 */
+    --secondary:         180 42% 94%;
+    --secondary-foreground: 180 40% 18%;   /* 深青字于淡青底，对比度 ≥ 7:1 ✓ */
 
-    --muted:              220 14% 93%;
-    --muted-foreground:   220 12% 46%;
+    /* 柔和色：带极淡青调的中性灰 */
+    --muted:             180 10% 93%;
+    --muted-foreground:  180 8% 44%;
 
-    --accent:             214 77% 56%;
-    --accent-foreground:  0 0% 100%;
+    /* 强调色：比主色亮的青绿，用于链接/hover */
+    --accent:            180 40% 52%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive:        0 72% 51%;
+    /* 破坏性操作：警示红（不变） */
+    --destructive:       0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border:             220 14% 88%;
-    --input:              220 14% 88%;
-    --ring:               214 77% 42%;
+    /* 边框与输入框：带极淡青调 */
+    --border:            180 10% 88%;
+    --input:             180 10% 88%;
+    --ring:              180 40% 42%;      /* focus ring = 主色 */
 
-    --radius:             0.5rem;
+    /* 圆角基准 */
+    --radius:            0.5rem;
+
+    /* 阴影刻度（不通过 HSL 变量，直接在 Tailwind 配置中扩展）
+       见 tailwind.config.ts extend.boxShadow：
+       card:    '0 2px 6px rgba(19, 31, 35, 0.04)'   卡片默认（轻量，透明度 ≤ 0.06）
+       card-hover: '0 4px 12px rgba(19, 31, 35, 0.08)' 卡片 hover 抬升
+       ring 相关阴影由 Tailwind ring 工具类处理，不另设变量 */
 
     /* ---------- 语义状态色（本项目扩展，非 shadcn 原生） ---------- */
 
-    /* 可编辑高亮（自动解析失败，需人工填写） */
-    --editable-bg:        45 100% 94%;
-    --editable-border:    38 92% 60%;
-    --editable-fg:        30 80% 28%;
+    /* 可编辑高亮（手机号/考试类型/科目——自动解析失败，需人工填写） */
+    --editable-bg:       45 100% 94%;      /* 淡琥珀黄底，与主色色调对比明显 */
+    --editable-border:   38 85% 55%;       /* 琥珀黄边框（略降饱和，更柔和） */
+    --editable-fg:       30 75% 26%;       /* 深棕字（背景上对比度 ≥ 4.5:1 ✓） */
 
-    /* 可编辑高亮——正常可编辑（有值） */
-    --editable-normal-bg:     214 40% 97%;
-    --editable-normal-border: 214 50% 75%;
+    /* 可编辑高亮——正常可编辑（有值，跟随新主色色相） */
+    --editable-normal-bg:    180 35% 96%;  /* 极淡青底（从极淡蓝改为极淡青） */
+    --editable-normal-border: 180 35% 72%; /* 淡青边框 */
 
-    /* 置灰只读列（学习记录ID / 文档记录id） */
-    --disabled-bg:        220 14% 93%;
-    --disabled-fg:        220 10% 60%;
-    --disabled-border:    220 14% 85%;
+    /* 置灰只读列（学习记录ID / 文档记录id——恒为空） */
+    --disabled-bg:       180 8% 93%;       /* 青灰底，色温与主色统一 */
+    --disabled-fg:       180 6% 56%;       /* 灰字 */
+    --disabled-border:   180 8% 84%;
 
-    /* 失败/阻止状态（ambiguous 转换失败） */
-    --status-fail-bg:     0 86% 97%;
-    --status-fail-border: 0 72% 70%;
-    --status-fail-fg:     0 65% 38%;
-    --status-fail-badge:  0 72% 51%;
+    /* 失败/阻止状态（ambiguous 转换失败——阻止导出） */
+    --status-fail-bg:    0 86% 97%;        /* 极淡红底 */
+    --status-fail-border: 0 65% 68%;       /* 浅红边框 */
+    --status-fail-fg:    0 60% 36%;        /* 深红字（对比度 ≥ 4.5:1 ✓） */
+    --status-fail-badge: 0 65% 48%;        /* Badge 实心背景 */
 
-    /* 警告状态（手机号/考试类型/科目缺失） */
-    --status-warn-bg:     45 100% 95%;
-    --status-warn-border: 38 92% 60%;
-    --status-warn-fg:     30 80% 28%;
-    --status-warn-badge:  38 92% 50%;
+    /* 警告状态（手机号/考试类型/科目缺失——警告放行） */
+    --status-warn-bg:    45 100% 95%;      /* 极淡黄底 */
+    --status-warn-border: 38 85% 55%;      /* 琥珀黄边框（与 editable 统一） */
+    --status-warn-fg:    30 75% 26%;       /* 深棕字（同 editable-fg） */
+    --status-warn-badge: 38 85% 46%;       /* 琥珀黄 Badge */
 
-    /* 成功状态 */
-    --status-ok-bg:       142 56% 95%;
-    --status-ok-border:   142 56% 60%;
-    --status-ok-fg:       142 56% 22%;
-    --status-ok-badge:    142 56% 40%;
+    /* 成功状态（转换完成，无失败无警告） */
+    /* hue 150 偏黄绿，与主色 hue 180 青绿有 30° 差，视觉可区分 */
+    --status-ok-bg:      150 52% 95%;      /* 极淡草绿底 */
+    --status-ok-border:  150 50% 56%;      /* 草绿边框 */
+    --status-ok-fg:      150 55% 20%;      /* 深绿字（对比度 ≥ 5:1 ✓） */
+    --status-ok-badge:   150 52% 36%;      /* 草绿 Badge */
+
+    /* 多选行选中态（反馈4 / R4）— 比 secondary (94%) 深 6%，可区分于 hover */
+    --selected-row-bg:     180 42% 88%;    /* 中淡青底，正文对比度 ≈ 7.8:1 ✓ */
+    --selected-row-border: 180 40% 60%;    /* 选中行左侧强调线（可选增强） */
+
+    /* ---------- 可编辑格 hover 底色（v2.3 新增） ---------- */
+    /* hue 180 与品牌青绿同色相；饱和度仅 18%；明度 97%——极轻青调，仅传递"可点击"语义 */
+    --editable-hover-bg: 180 18% 97%;      /* 极淡浅青 ≈ #f3f9f9 */
+
+    /* ---------- 页面顶栏渐变端点色（v2.4 新增） ---------- */
+    --app-header-from:   180 40% 42%;      /* = --primary，渐变起始色 ≈ #409595 */
+    --app-header-to:     180 42% 34%;      /* 主色降明度 8% ≈ #2e7070，渐变终止色 */
+
+    /* ---------- 表头中性灰（v2.2 新增，替代 bg-secondary 淡青） ---------- */
+    --table-header-bg:   220 6% 94%;       /* 中性浅灰底 ≈ #eeeff1 */
+    --table-header-fg:   220 8% 28%;       /* 深灰字 ≈ #424650 */
+
+    /* ---------- 课程类型色（v2.2 新增，6 类）---------- */
+    /* video（视频课）— 蓝 hue 210 */
+    --course-video-bg:     210 60% 94%;
+    --course-video-border: 210 55% 60%;
+    --course-video-fg:     210 60% 22%;
+    --course-video-badge:  210 65% 38%;
+
+    /* live（直播课）— 红 hue 0 */
+    --course-live-bg:     0 70% 95%;
+    --course-live-border: 0 65% 60%;
+    --course-live-fg:     0 65% 24%;
+    --course-live-badge:  0 65% 42%;
+
+    /* replay（直播回放）— 正绿 hue 133 */
+    --course-replay-bg:     133 50% 94%;
+    --course-replay-border: 133 45% 54%;
+    --course-replay-fg:     133 52% 18%;
+    --course-replay-badge:  133 48% 32%;
+
+    /* practice（刷题）— 紫 hue 270 */
+    --course-practice-bg:     270 50% 95%;
+    --course-practice-border: 270 45% 60%;
+    --course-practice-fg:     270 50% 22%;
+    --course-practice-badge:  270 50% 38%;
+
+    /* practice_test（刷题+小考）— 橙 hue 25，浅底深字模式 */
+    --course-practice_test-bg:     25 90% 92%;
+    --course-practice_test-border: 25 80% 52%;
+    --course-practice_test-fg:     25 70% 24%;
+    --course-practice_test-badge:  25 90% 92%;
+
+    /* ambiguous（未识别）— 中性灰 hue 220 */
+    --course-ambiguous-bg:     220 6% 94%;
+    --course-ambiguous-border: 220 6% 68%;
+    --course-ambiguous-fg:     220 8% 22%;
+    --course-ambiguous-badge:  220 8% 36%;
   }
 
+  /* ============================================================
+     .dark（暗色模式）— v2.1 青绿主题
+     主色在暗色下提亮，前景改为深青；background 已为深青调无需额外处理
+     ============================================================ */
+
   .dark {
-    --background:         222 20% 10%;
-    --foreground:         210 20% 92%;
+    --background:        180 12% 9%;       /* 深青灰页面底 */
+    --foreground:        180 15% 90%;      /* 近白青前景文字 */
 
-    --card:               222 20% 13%;
-    --card-foreground:    210 20% 92%;
+    --card:              180 12% 12%;      /* 卡片底色 */
+    --card-foreground:   180 15% 90%;
 
-    --popover:            222 20% 13%;
-    --popover-foreground: 210 20% 92%;
+    --popover:           180 12% 12%;
+    --popover-foreground: 180 15% 90%;
 
-    --primary:            214 77% 56%;
-    --primary-foreground: 222 20% 10%;
+    /* 暗色下主色提亮，前景改为深青（不再用白字） */
+    --primary:           180 38% 52%;      /* ≈ #509e9e，明度提升 10% */
+    --primary-foreground: 180 12% 9%;      /* 深青字（≈#141e1e）于亮主色上，对比度 ≈ 7.2:1 ✓ */
 
-    --secondary:          214 30% 22%;
-    --secondary-foreground: 214 60% 80%;
+    --secondary:         180 25% 18%;      /* 暗青次级底 */
+    --secondary-foreground: 180 35% 72%;   /* 淡青字 */
 
-    --muted:              220 14% 22%;
-    --muted-foreground:   220 12% 58%;
+    --muted:             180 8% 20%;
+    --muted-foreground:  180 6% 54%;
 
-    --accent:             214 77% 65%;
-    --accent-foreground:  222 20% 10%;
+    --accent:            180 40% 62%;      /* 提亮强调色 */
+    --accent-foreground: 180 12% 9%;
 
-    --destructive:        0 62% 45%;
+    --destructive:       0 62% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    --border:             220 14% 26%;
-    --input:              220 14% 26%;
-    --ring:               214 77% 56%;
+    --border:            180 10% 24%;
+    --input:             180 10% 24%;
+    --ring:              180 38% 52%;
 
-    --editable-bg:        38 50% 18%;
-    --editable-border:    38 70% 45%;
-    --editable-fg:        38 80% 75%;
+    /* 语义状态色——暗色下降饱和、加深底色 */
+    --editable-bg:       38 45% 18%;
+    --editable-border:   38 65% 42%;
+    --editable-fg:       38 75% 72%;
 
-    --editable-normal-bg:     214 30% 18%;
-    --editable-normal-border: 214 40% 40%;
+    --editable-normal-bg:    180 28% 18%;
+    --editable-normal-border: 180 32% 38%;
 
-    --disabled-bg:        220 14% 18%;
-    --disabled-fg:        220 10% 44%;
-    --disabled-border:    220 14% 24%;
+    --disabled-bg:       180 6% 18%;
+    --disabled-fg:       180 5% 42%;
+    --disabled-border:   180 6% 22%;
 
-    --status-fail-bg:     0 50% 16%;
-    --status-fail-border: 0 55% 42%;
-    --status-fail-fg:     0 80% 75%;
-    --status-fail-badge:  0 62% 45%;
+    --status-fail-bg:    0 50% 15%;
+    --status-fail-border: 0 52% 40%;
+    --status-fail-fg:    0 75% 72%;
+    --status-fail-badge: 0 58% 42%;
 
-    --status-warn-bg:     38 50% 16%;
-    --status-warn-border: 38 65% 40%;
-    --status-warn-fg:     38 80% 75%;
-    --status-warn-badge:  38 70% 45%;
+    --status-warn-bg:    38 45% 16%;
+    --status-warn-border: 38 60% 38%;
+    --status-warn-fg:    38 75% 72%;
+    --status-warn-badge: 38 65% 42%;
 
-    --status-ok-bg:       142 40% 14%;
-    --status-ok-border:   142 45% 36%;
-    --status-ok-fg:       142 60% 70%;
-    --status-ok-badge:    142 50% 38%;
+    --status-ok-bg:      150 38% 14%;
+    --status-ok-border:  150 42% 34%;
+    --status-ok-fg:      150 55% 66%;
+    --status-ok-badge:   150 46% 36%;
+
+    /* 多选行选中态（暗色）— 比暗色 secondary (18%) 亮 6% */
+    --selected-row-bg:     180 30% 24%;    /* 暗青底 */
+    --selected-row-border: 180 35% 45%;
+
+    /* 可编辑格 hover 底色——暗色模式（v2.3 新增） */
+    --editable-hover-bg: 180 12% 16%;      /* 极淡暗青（比暗色卡片底略亮）*/
+
+    /* 页面顶栏渐变端点色——暗色模式（v2.4 新增） */
+    --app-header-from:   180 38% 52%;      /* = 暗色 --primary ≈ #509e9e */
+    --app-header-to:     180 38% 44%;      /* 暗色终止色 ≈ #427e7e */
+
+    /* 表头中性灰——暗色模式（v2.2 新增） */
+    --table-header-bg:   220 6% 18%;       /* 深中性灰底 */
+    --table-header-fg:   220 6% 64%;       /* 中灰字 */
+
+    /* 课程类型色——暗色模式（v2.2 新增）*/
+    --course-video-bg:     210 50% 16%;
+    --course-video-border: 210 50% 38%;
+    --course-video-fg:     210 60% 72%;
+    --course-video-badge:  210 60% 52%;
+
+    --course-live-bg:     0 55% 16%;
+    --course-live-border: 0 55% 40%;
+    --course-live-fg:     0 65% 72%;
+    --course-live-badge:  0 60% 52%;
+
+    --course-replay-bg:     133 40% 14%;
+    --course-replay-border: 133 40% 36%;
+    --course-replay-fg:     133 48% 68%;
+    --course-replay-badge:  133 44% 46%;
+
+    --course-practice-bg:     270 40% 16%;
+    --course-practice-border: 270 40% 40%;
+    --course-practice-fg:     270 50% 72%;
+    --course-practice-badge:  270 46% 52%;
+
+    --course-practice_test-bg:     25 55% 18%;
+    --course-practice_test-border: 25 65% 42%;
+    --course-practice_test-fg:     25 80% 72%;
+    --course-practice_test-badge:  25 75% 55%;
+
+    --course-ambiguous-bg:     220 5% 18%;
+    --course-ambiguous-border: 220 5% 38%;
+    --course-ambiguous-fg:     220 6% 68%;
+    --course-ambiguous-badge:  220 6% 50%;
   }
 }
 

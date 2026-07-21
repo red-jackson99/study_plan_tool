@@ -75,11 +75,76 @@ const config: Config = {
           fg:     "hsl(var(--status-ok-fg))",
           badge:  "hsl(var(--status-ok-badge))",
         },
+        // 反馈4 / R4：多选行选中态 token
+        "selected-row": {
+          bg:     "hsl(var(--selected-row-bg))",
+          border: "hsl(var(--selected-row-border))",
+        },
+        // ---- 可编辑格 hover 底色（v2.3 新增）----
+        "editable-hover": {
+          bg: "hsl(var(--editable-hover-bg))",
+        },
+        // ---- 表头中性灰（v2.2 新增）----
+        "table-header": {
+          bg:  "hsl(var(--table-header-bg))",
+          fg:  "hsl(var(--table-header-fg))",
+        },
+        // ---- 课程类型色（v2.2 新增，6 类）----
+        // 注意：practice_test 键名含下划线，Tailwind 保留原键名
+        "course-video": {
+          bg:     "hsl(var(--course-video-bg))",
+          border: "hsl(var(--course-video-border))",
+          fg:     "hsl(var(--course-video-fg))",
+          badge:  "hsl(var(--course-video-badge))",
+        },
+        "course-live": {
+          bg:     "hsl(var(--course-live-bg))",
+          border: "hsl(var(--course-live-border))",
+          fg:     "hsl(var(--course-live-fg))",
+          badge:  "hsl(var(--course-live-badge))",
+        },
+        "course-replay": {
+          bg:     "hsl(var(--course-replay-bg))",
+          border: "hsl(var(--course-replay-border))",
+          fg:     "hsl(var(--course-replay-fg))",
+          badge:  "hsl(var(--course-replay-badge))",
+        },
+        "course-practice": {
+          bg:     "hsl(var(--course-practice-bg))",
+          border: "hsl(var(--course-practice-border))",
+          fg:     "hsl(var(--course-practice-fg))",
+          badge:  "hsl(var(--course-practice-badge))",
+        },
+        "course-practice_test": {
+          bg:     "hsl(var(--course-practice_test-bg))",
+          border: "hsl(var(--course-practice_test-border))",
+          fg:     "hsl(var(--course-practice_test-fg))",
+          badge:  "hsl(var(--course-practice_test-badge))",
+        },
+        "course-ambiguous": {
+          bg:     "hsl(var(--course-ambiguous-bg))",
+          border: "hsl(var(--course-ambiguous-border))",
+          fg:     "hsl(var(--course-ambiguous-fg))",
+          badge:  "hsl(var(--course-ambiguous-badge))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      // v2.1：青调轻阴影（rgba(19,31,35,...) 比纯黑更温和，来自参考设计系统）
+      boxShadow: {
+        'card': '0 2px 6px rgba(19, 31, 35, 0.04)',
+        'card-hover': '0 4px 12px rgba(19, 31, 35, 0.08)',
+      },
+      // v2.1：11px 角标档（供数字角标/极紧凑 Badge 场景，不用于正文）
+      fontSize: {
+        '2xs': ['11px', { lineHeight: '16px' }],
+      },
+      // v2.4：页面顶栏（app bar）青绿渐变，暗色通过 CSS 变量自动切换
+      backgroundImage: {
+        'app-header': 'linear-gradient(135deg, hsl(var(--app-header-from)) 0%, hsl(var(--app-header-to)) 100%)',
       },
     },
   },

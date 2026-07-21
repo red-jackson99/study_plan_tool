@@ -1,9 +1,11 @@
 /**
- * ExportBar — 导出操作栏（sticky bottom）
+ * ExportBar — 导出操作栏（sticky bottom）（M4b 更新 + 手机号格式校验）
  *
- * 两种核心状态（component-visual-spec.md §五）：
+ * 四种阻断状态（component-visual-spec.md §五 + M4b I9 + V3 扩展）：
  *   A. 存在 ambiguous → 红底 + 所有导出按钮 disabled（铁律 7）
- *   B. 无 ambiguous → 按钮可用：
+ *   A2. 存在学员姓名为空 → 红底 + 按钮 disabled（M4b C1，与 ambiguous 并列阻止）
+ *   A3. 存在手机号格式非法 → 红底 + 按钮 disabled（规则决策表 V3 扩展）
+ *   B. 无阻断 → 按钮可用：
  *      - 无警告：直接导出
  *      - 有警告：弹 MissingWarnDialog 确认
  *
@@ -26,6 +28,10 @@ interface ExportBarProps {
   students: ExportStudentData[];
   /** 所有学员中 ambiguous 记录总数 */
   totalAmbiguous: number;
+  /** 学员姓名为空的记录总数（M4b I9 C1） */
+  totalEmptyName: number;
+  /** 手机号格式非法的记录总数（规则决策表 V3 扩展，非空非法 → 阻止） */
+  totalInvalidPhone: number;
   /** 跨所有学员汇总的缺失统计 */
   missingPhone: number;
   missingExamType: number;
@@ -39,6 +45,8 @@ interface ExportBarProps {
 export default function ExportBar({
   students,
   totalAmbiguous,
+  totalEmptyName,
+  totalInvalidPhone,
   missingPhone,
   missingExamType,
   missingSubject,
@@ -51,6 +59,10 @@ export default function ExportBar({
   const [downloading, setDownloading] = useState(false);
 
   const hasAmbiguous = totalAmbiguous > 0;
+  const hasEmptyName = totalEmptyName > 0;
+  const hasInvalidPhone = totalInvalidPhone > 0;
+  // 任一阻止级都禁用导出
+  const isBlocked = hasAmbiguous || hasEmptyName || hasInvalidPhone;
   const hasWarning =
     missingPhone > 0 || missingExamType > 0 || missingSubject > 0;
 
@@ -93,17 +105,28 @@ export default function ExportBar({
       <div
         className={cn(
           "sticky bottom-0 z-10 border-t px-6 py-3 min-h-[56px] flex flex-wrap items-center gap-3 bg-card",
-          hasAmbiguous && "bg-status-fail-bg border-status-fail-border",
-          !hasAmbiguous && hasWarning && "bg-status-warn-bg border-status-warn-border"
+          isBlocked && "bg-status-fail-bg border-status-fail-border",
+          !isBlocked && hasWarning && "bg-status-warn-bg border-status-warn-border"
         )}
       >
         {/* 状态摘要 */}
-        <div className="flex-1 min-w-0">
-          {hasAmbiguous ? (
+        <div className="flex-1 min-w-0 space-y-0.5">
+          {hasAmbiguous && (
             <p className="text-sm font-medium text-status-fail-fg">
               存在 {totalAmbiguous} 条转换失败，请修正后再导出
             </p>
-          ) : (
+          )}
+          {hasEmptyName && (
+            <p className="text-sm font-medium text-status-fail-fg">
+              存在 {totalEmptyName} 条学员姓名为空，请在"填写学员信息"步骤补填后再导出
+            </p>
+          )}
+          {hasInvalidPhone && (
+            <p className="text-sm font-medium text-status-fail-fg">
+              存在 {totalInvalidPhone} 条手机号格式错误，请在"填写学员信息"步骤修正后再导出
+            </p>
+          )}
+          {!isBlocked && (
             <p className="text-sm text-foreground">
               转换完成：共 {students.length} 个学员，{totalRecords} 条课程记录
               {hasWarning && (
@@ -128,7 +151,7 @@ export default function ExportBar({
             <Button
               variant="outline"
               size="sm"
-              disabled={hasAmbiguous || downloading}
+              disabled={isBlocked || downloading}
               onClick={() => {
                 const idx = selectedIdx;
                 runDownload(() => onDownloadSingle(idx));
@@ -143,7 +166,7 @@ export default function ExportBar({
           <Button
             variant="default"
             size="sm"
-            disabled={hasAmbiguous || downloading || students.length === 0}
+            disabled={isBlocked || downloading || students.length === 0}
             onClick={() => runDownload(onDownloadAll)}
           >
             <Archive className="w-4 h-4" />
