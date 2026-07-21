@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概述
 
-中公教育**课表转换工具**（converter）仓库：纯前端工具，把横版 Excel 课表（日期×时间段矩阵）转换为竖版 Excel（每行一条课程记录），自动生成督学话术，导出的表格同时上传**督学系统**和**学习计划系统**。
+ZGJY**课表转换工具**（converter）仓库：纯前端工具，把横版 Excel 课表（日期×时间段矩阵）转换为竖版 Excel（每行一条课程记录），自动生成督学话术，导出的表格同时上传**督学系统**和**学习计划系统**。
 
 **项目边界（2026-07-18 确认）**：督学系统与学习计划系统都是**外部系统，不在本项目开发**。本项目只负责让导出表格满足两者的上传契约（督学系统按列位置读前 8 列、学习计划系统只用需要的列）。仓库保留 pnpm workspaces monorepo 结构（`packages/schedule-core` + `apps/converter`），核心逻辑与 UI 的分层不变。
 
