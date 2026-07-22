@@ -83,7 +83,7 @@
 | **横版 Excel** | 输入格式。日期在横向、时间段在纵向的二维矩阵课表。一张表由若干"行组"构成（日期行 + 星期行 + 若干时段行）。 |
 | **竖版 Excel** | 输出格式。每行一条课程记录，固定 13 列（见第 7 章）。 |
 | **行组（RowGroup）** | 横版表中一段连续行：1 个日期行 + 1 个星期行 + ≥1 个时段行（典型 5 行 = 1+1+3）。 |
-| **新格式** | 课程单元格内容以**连续双【】**起头且通过双重排除判定（见 3.4）。前两个【】分别是考试类型、科目。 |
+| **新格式** | 课程单元格内容以**连续双【】**起头且通过双重排除判定（见 3.6）。前两个【】分别是考试类型、科目。 |
 | **旧格式** | 不满足新格式判定的一切课程单元格。无【】标记语义，课程名 = 原文。 |
 | **【】标记** | 全角方括号 `【` `】`。新格式下第 1 对 = 考试类型，第 2 对 = 科目。 |
 | **cleanName（净课程名）** | 剥离新格式前两个【】标记后的课程名文本；旧格式下 = 原文。分类与话术均基于它。 |
@@ -124,6 +124,8 @@ parse 失败返回 `""`。
 
 **禁用 `Date` / `cellDates` 路径的原因**：Excel 序列号→Date 的转换在 UTC+8 时区下会产生跨天偏移（如把 `2026/01/05` 偏成 `2026/01/04`）。手拼 `yyyy/mm/dd` 字符串规避此坑。导出列 3 也直接写此字符串，不重走 Date 路径。
 
+> **实现注记（xlsx 导入方式，重建者必读）**：`xlsx@0.18.5` 是 CommonJS 包。在 Vite/bundler 环境下 `import * as XLSX from "xlsx"` 能拿到含 `SSF` 的完整对象；但在**纯 Node ESM 环境**下，命名空间导入的互操作层只映射部分顶层导出（`read`/`utils`），**`XLSX.SSF` 会是 `undefined`**，导致 `parse_date_code` 抛错、日期全空、所有课程单元格因"该列无日期"被静默跳过（全表 0 记录且无报错）。若在 Node/ESM 下重建，须用 **default 导入 `import XLSX from "xlsx"`** 或 `const XLSX = require("xlsx")` 才能访问 `XLSX.SSF`。此为构建环境细节，不影响业务规则，但会整表阻塞。
+
 ### 3.3 横版表结构定位与单元格遍历（P 系列）
 
 **R-1.5 横版表结构（P2）**：每张表由若干"行组"构成，按 **A 列内容精确匹配**定位（内容识别，不看底色）：
@@ -136,16 +138,29 @@ parse 失败返回 `""`。
 
 > **行为如实说明**：A 列必须**精确等于**"日期"/"时间"才被识别。若真实文件把日期与时间写成同一合并单元格（如 A 列内容为 `日期\n时间`），则该行既不等于"日期"也不等于"时间"，整组不被识别、静默丢弃。当前基线样例均为分离写法。
 
-**R-1.6 日期行解析**：对日期行从 B 列起逐列（列索引 1 至 `min(表宽, 7)`）读取：
+**列索引基准约定（全文统一）**：本文所有"列索引"均为 **0-based**——A 列 = 0、B 列 = 1、……、H 列 = 7。`range` = `XLSX.utils.decode_range(sheet["!ref"])`，其 `range.e.c` 是该 Sheet 的**最大列索引（0-based，含）**（不是列数）。`WEEKDAY_MAP` 的键、下文"列 1–7"等均按此基准。
+
+**R-1.6 日期行解析**：对日期行从 B 列（列索引 1）起逐列读取，循环上界为 `Math.min(range.e.c, 7)`（含）——即 `for (col = 1; col <= Math.min(range.e.c, 7); col++)`，最多遍历到列索引 7（H 列）。逐列判定：
 - 单元格**数字型（`cell.t === "n"`）且值 > 0** 视为日期序列号，按 R-1.4 转 `yyyy/mm/dd`；
 - **非数字/空单元格（含按周合并的合并格）继承左侧最近一个已识别日期**；
 - **文本型日期不被识别**：单元格内容若是字符串（如 `"2026/7/20"`）而非 Excel 数字序列号，则该列无日期。该列后续所有课程单元格会被静默跳过（无记录、无警告，见 R-1.8）。
 
+> 注：R-1.6 日期行上界是 `min(range.e.c, 7)`（受实际表宽收窄），而 R-1.8 课程遍历固定为列 1–7。表宽 ≥ 8 列（即 `range.e.c ≥ 7`）时两者等价；窄表（`range.e.c < 7`）时日期行上界更小，但超出表宽的列本就无日期、课程遍历时也会因"该列无日期"而跳过，二者行为自洽。
+
 **R-1.7 星期行解析**：对星期行取 B–H 列（列索引 1–7）文本；某列为空时**降级用 `WEEKDAY_MAP` 兜底**（列索引 1→周一 …… 列索引 7→周日，见 3.5 常量表）。
+
+> **已知格式差异（B1）**：正常路径直接取星期行单元格文本，基线文件里该文本为三字写法"星期六/星期日…"（导出列 4 与黄金样例即此形式）；而 `WEEKDAY_MAP` 兜底产出的是简称"周六/周日…"（"周X"，与 config.ts 一致，**不要改成"星期X"**）。两种写法作用于不同分支：只有星期行某列为空触发兜底时才出现"周X"。基线文件星期行齐全，兜底分支几乎不触发，故黄金样例中只见"星期X"。此差异按现状如实保留，不做统一。
 
 **R-1.8 课程单元格遍历**：对每个时段行固定遍历列 1–7（B–H，对应周一～周日）。每个非跳过单元格产出**一条**记录：
 - 该列无日期（date 为 `""`）时**跳过该单元格**（不产记录、无警告）；
 - 不做"多课程单元格拆分"——一个单元格内的多行内容保留在同一条记录的课程名内，**分类只看第一行**（见 R-5.1），导出时去换行（见 R-1.9）。
+
+**R-1.8b 记录（导出行）顺序**：竖版记录数组的顺序 = **解析遍历自然产出序**，即三层嵌套的字典序：
+1. **行组顺序**（从上到下，先遇到的日期行所属行组在前）；
+2. 组内**时段行顺序**（该行组内时段行在表中的自上而下出现序）；
+3. 每个时段行内**列顺序**（列 1→7，即 B→H，周一→周日）。
+
+**全程不做任何二次排序**（不按日期、不按学员、不按课程类型排序）。P5 同天练习合并（见 3.5）是**过滤/删除**操作，只移除记录、不改变保留记录的相对顺序。导出（`buildWorkbook`）按数组现有顺序逐行写出。
 
 **R-1.9 课程名换行的导出清洗**：仅在**导出写单元格**时对课程名称做 `replace(/[\r\n]+/g, "").trim()` 并设 `wrapText: false`；记录内部的 `courseName`（= cleanName）本身不变，分类与话术输入不受影响。
 
@@ -473,7 +488,7 @@ isValidPhone(value) = /^1[3-9]\d{9}$/.test(value.trim())
 | courseType | script（第 7 列） | status（第 8 列） |
 |------------|-------------------|-------------------|
 | `ambiguous` | `""` | `""`（不生成话术；该行阻止导出） |
-| `video` | 无 X 覆盖 → `""`；**有 X 覆盖（X1/X2）→ 覆盖类型的 S1 模板原文** | 恒 = S3-video（X 覆盖不改 status） |
+| `video` | 无 X 覆盖 → `""`；**有 X 覆盖（X2/X1，X2 优先）→ 覆盖类型的 S1 模板原文** | 恒 = S3-video（X 覆盖不改 status） |
 | `practice` | 无 X 覆盖 → `""`；有 X 覆盖（X4/X3）→ 覆盖类型的 S1 模板原文 | 恒 = S3-practice |
 | `practice_test` | 无 X 覆盖 → `""`；有 X 覆盖（X5/X6）→ 覆盖类型的 S1 模板原文 | 恒 = S3-practice_test |
 | `replay` | S1-replay 代入 `{学员名}`←studentName、`{课程名}`←cleanName | 恒 = S3-replay |
@@ -484,7 +499,11 @@ isValidPhone(value) = /^1[3-9]\d{9}$/.test(value.trim())
 - X 覆盖取到的 S1 模板（video / practice / practice_test 三种）本身**无占位符**，故覆盖话术为模板原文、不做任何代入；X 覆盖**只改 script，不改 status、不改 courseType**；
 - live 的 M2/M3 拼接分隔符为**单个 LF**（`"\n"`）；导出层对话术列**不做换行清洗**（仅课程名称列清洗 `\r\n` 并设 `wrapText: false`），话术中的 `\n` 原样写入单元格。
 
-> **关于 S4（video 类型话术）**：video 的话术库并非"恒为空"。规则是：video 命中 X1/X2 跨类型覆盖时 script = **覆盖类型的 S1 模板原文**（非空）；未命中 X 时才为空。见上表 video 行与 5.7。
+**S4 —— video 类型话术库规则**：video 的话术库（script，第 7 列）**并非"恒为空"**。规则是：
+- video **未命中** X1/X2 跨类型覆盖 → script = 空字符串 `""`；
+- video **命中** X2/X1 跨类型覆盖 → script = **覆盖类型的 S1 模板原文**（非空，无占位符代入，具体规则见 5.7 X 系列）。
+
+无论是否命中 X 覆盖，video 的 status（第 8 列）恒 = S3-video。S4 即上表 video 行所述行为的编号锚定，供代码注释/测试引用（如"S4 video 恒为空"是旧文档的过时说法，实际按本条）。
 
 ### 5.6 M 系列：直播课特殊模式
 
@@ -566,11 +585,11 @@ M 系列 4 条 status 文本**已含最终代入结果**（写死，不做运行
 
 | 序 | 条件（代码精确语义） | 错误类 | message 原文 | 附带清单字段 |
 |----|---------------------|--------|--------------|--------------|
-| 1 | 存在 `r.ambiguous === true` | `BlockedByAmbiguousError` | `存在 {n} 条"转换失败"记录，无法导出` | `ambiguousRecords`（全部 ambiguous 记录） |
-| 2 | 存在 `!r.studentName \|\| r.studentName.trim() === ""`（纯空格也算空） | `BlockedByEmptyNameError` | `存在 {n} 条学员姓名为空的记录，无法导出` | `emptyNameRecords` |
-| 3 | 存在 `r.phone && r.phone.trim() !== "" && !isValidPhone(r.phone)`（**非空且格式非法**） | `BlockedByInvalidPhoneError` | `存在 {n} 条手机号格式错误的记录，无法导出` | `invalidPhoneRecords` |
+| 1 | 存在 `r.ambiguous === true` | `BlockedByAmbiguousError` | `存在 {N} 条"转换失败"记录，无法导出` | `ambiguousRecords`（全部 ambiguous 记录） |
+| 2 | 存在 `!r.studentName \|\| r.studentName.trim() === ""`（纯空格也算空） | `BlockedByEmptyNameError` | `存在 {N} 条学员姓名为空的记录，无法导出` | `emptyNameRecords` |
+| 3 | 存在 `r.phone && r.phone.trim() !== "" && !isValidPhone(r.phone)`（**非空且格式非法**） | `BlockedByInvalidPhoneError` | `存在 {N} 条手机号格式错误的记录，无法导出` | `invalidPhoneRecords` |
 
-- 其中 message 里的 `{n}` = 对应清单长度；引号 `"转换失败"` 为全角引号，原样；
+- 其中 message 里的 `{N}` = 对应清单长度（代码中即 `${清单.length}`）；全文数量占位符统一用大写 `{N}`；引号 `"转换失败"` 为全角引号，原样（message 文本逐字锁定，仅占位符记法统一，不动文本本身）；
 - 优先级：ambiguous > 空姓名 > 非法手机号；
 - 阻止时返回 `{ ok: false, blockedError }`，**`missingStats` 不存在**；
 - 三个错误类均 `extends Error`，`name` 分别为 `"BlockedByAmbiguousError"` / `"BlockedByEmptyNameError"` / `"BlockedByInvalidPhoneError"`；
@@ -580,7 +599,7 @@ M 系列 4 条 status 文本**已含最终代入结果**（写死，不做运行
 
 | 统计字段 | 计数条件 | 说明 |
 |----------|----------|------|
-| `missingPhone` | `!r.phone` | 手机号缺失（空串）。边界：`phone = " "`（纯空白）**既不进非法阻断**（trim 后为空）**也不计缺失**（`!r.phone` 为 false）——此行为按代码现状 |
+| `missingPhone` | `!r.phone` | 手机号缺失（空串）。边界：`phone = " "`（纯空白）**既不进非法阻断**（trim 后为空）**也不计缺失**（`!r.phone` 对非空字符串 `" "` 为 false）——即纯空格手机号既不阻止导出也不产生警告。**重建须严格用 `!r.phone`，不得改成 `!r.phone.trim()`**（后者会把 `" "` 误计入 missingPhone，与现状不符） |
 | `missingExamType` | `!r.examType` | 考试类型缺失 |
 | `missingSubject` | `!r.subject` | 科目缺失（V6 未命中留空，警告放行 J25） |
 | `unstandardizedSubject` | `r.subjectUnstandardized === true` | V7 科目未标准化（新格式字面科目非空但无法归一化到 33 项标准科目，保留字面原文） |
@@ -592,8 +611,9 @@ M 系列 4 条 status 文本**已含最终代入结果**（写死，不做运行
 
 ### 6.3 core 与 UI 两层的校验关系
 
-- **core 层** `validateExport`：阻止级**单类短路返回**（按上述优先级），一次只返回一类；
+- **core 层** `validateExport`：阻止级**单类短路返回**（按上述优先级），一次只返回一类；警告级统计**全 4 类**（含 `unstandardizedSubject`）；
 - **UI 层**（App/ExportBar）：用与 core 相同的逐条判定**独立汇总**跨学员计数（`totalAmbiguous / totalEmptyName / totalInvalidPhone / missingPhone / missingExamType / missingSubject`），阻止级**三类可同时展示**；任一阻止级 > 0 → 全部导出按钮 `disabled`；仅警告 → 弹确认弹窗（见 8.8）。单学员下载入口会再调 `validateExport` 兜底。
+- **已知行为（第 4 类警告不入 UI）**：`unstandardizedSubject`（V7 科目未标准化）**仅在 core `validateExport` 统计，当前 UI 三处（ExportBar 汇总计数、StudentCard 缺失 Badge、MissingWarnDialog 明细）均不单独呈现该项**。UI 的缺失口径固定为手机号/考试类型/科目三类。这是**有意的现状**，重建时**不要**据此去实现"科目未标准化"的 UI 展示（core 层保留该统计即可）。
 
 ---
 
@@ -746,7 +766,7 @@ return name.replace(/[\\/:*?"<>|]/g, "_").trim();
 
 **步骤间"跳转"入口**（单页布局下仅两类导航）：
 1. **锚点滚动**：区3 空姓名横幅内按钮 `去填写学员信息 →`，点击执行 `document.getElementById("step2-student-info")?.scrollIntoView({ behavior: "smooth" })`；
-2. **重新上传**（清空重来）：见 8.10。
+2. **重新上传**（清空重来）：见 8.9。
 
 ### 8.3 上传区（UploadZone + FailAlert）
 
@@ -787,7 +807,7 @@ return name.replace(/[\\/:*?"<>|]/g, "_").trim();
 
 ### 8.4 学员信息区（StudentInfoStep）
 
-**布局**：始终为**表格布局**（单文件 = 单行同款表格）。卡片容器 `rounded-lg border bg-card shadow-card`，头部标题（逐字）：`✏️ 填写学员信息`；多文件（`infos.length > 1`）时标题后缀 `（共 {N} 个文件）`，并显示副文案（逐字）：`请确认每行的学员姓名和群名，群名修改后手机号将自动更新`。
+**布局**：始终为**表格布局**（单文件 = 单行同款表格）。卡片容器 `rounded-lg border bg-card shadow-card`，头部标题（逐字）：`✏️ 填写学员信息`；**仅当 `infos.length > 1`（多文件）时**标题追加后缀 `（共 {N} 个文件）` 并显示副文案（逐字）：`请确认每行的学员姓名和群名，群名修改后手机号将自动更新`；**单文件（`infos.length === 1`）时标题不带该后缀、也不显示该副文案**（即"共 N 个文件"字样在单文件下完全不渲染）。
 
 表头 4 列（逐字，姓名列带红色 `*`）：`文件名`｜`学员姓名 *`｜`学员群名称`｜`手机号（可编辑）`。表头 `bg-secondary text-muted-foreground`，行间 `border-b border-border`，行 hover `bg-secondary/40`。
 
@@ -838,7 +858,7 @@ return name.replace(/[\\/:*?"<>|]/g, "_").trim();
 - 失败数 > 0 时 Badge `{N} 条失败`（`bg-status-fail-badge` 白字）；
 - 缺失数 > 0 时 Badge `{N} 条缺失`（`bg-status-warn-badge text-editable-fg`；缺失行定义 = 该行 phone/examType/subject 任一为空）；
 - 按钮 `批量填写考试类型/科目`（outline sm）→ 打开 BulkFillDialog（整学员覆盖，见 8.7）；
-- 按钮 `下载本学员`（outline sm + Download 图标）：**该学员存在 ambiguous 记录时 disabled**，title 分别为 `存在转换失败记录，无法导出` / `下载本学员课程表`；点击走 App 单学员下载（含校验，见 8.8）。
+- 按钮 `下载本学员`（outline sm + Download 图标）：**条件渲染——仅当父组件传入 `onDownloadSingle` 回调且 `studentIdx !== undefined` 时才渲染该按钮**（`onDownloadSingle !== undefined && studentIdx !== undefined`）；未传入则整个按钮不出现（StudentCard 支持"不含下载入口"的复用上下文）。渲染时：**该学员存在 ambiguous 记录时 disabled**，title 分别为 `存在转换失败记录，无法导出` / `下载本学员课程表`；点击走 App 单学员下载（含校验，见 8.8）。
 
 **课程类型统计行**（卡片头下方）：`共 {N} 条` + 按固定顺序 `video → live → replay → practice → practice_test → ambiguous` 列出各类型彩色小徽章（中文名用 T3 映射：视频课/直播课/直播回放/刷题/刷题+小考/未识别）+ 数量，`·` 分隔；count=0 的类型不渲染。徽章配色为**静态查找表**（禁止动态拼接类名）：五类深实心底白字（`bg-course-{type}-badge text-white`），`practice_test` 为浅底深字（`bg-course-practice_test-badge text-course-practice_test-fg`）。
 
@@ -903,12 +923,18 @@ return name.replace(/[\\/:*?"<>|]/g, "_").trim();
 - 标题（逐字）：`批量填写 — {学员姓名}`；描述（逐字）：`填写后将覆盖该学员所有行的考试类型和科目，已手动修改的行同样覆盖。`；
 - 字段：`考试类型` Input（placeholder `例：国考`，autoFocus）、`科目` Input（placeholder `例：行测文-言语1`，Enter=确认）；每次打开时预填该学员**第一行**现有 examType/subject；
 - 按钮：`取消`（ghost）/ `确认填写`（default）；
-- **语义**：某字段 trim 后为空 → 该字段不应用（保留各行原值）；非空 → 覆盖该学员**全部行**（含已手动修改的行）。
+- **语义**：某字段 trim 后为空 → 该字段不应用（保留各行原值）；非空 → 覆盖该学员**全部行**（含已手动修改的行）；
+- **回调接口（P1-F-02，重建须严格照此）**：点"确认填写"调 `onConfirm(result: BulkFillResult)`，**参数为对象**（非位置参数）：
+  ```ts
+  interface BulkFillResult { examType: string | undefined; subject: string | undefined; }
+  ```
+  字段 trim 后**非空 → 该字段为 trim 后的字符串**；trim 后**为空 → 该字段为 `undefined`**（注意是 `undefined`，**不是空字符串 `""`**——父组件据 `undefined` 判断"跳过覆盖、保留原值"；若误传 `""` 会把原值覆盖为空）。StudentCard 的 `onBulkFill` 直接转发此 `BulkFillResult` 对象给父组件。点"取消"或从遮罩关闭调 `onCancel()`。
 
 **行级批量编辑（BulkRowDialog，两个 Dialog，只作用于选中行；ambiguous 行可被选中并一同应用）**：
 - **批量编辑考试类型**：标题 `批量编辑考试类型`；描述（逐字）：`将填写的考试类型应用到已选 {N} 行，其余行不受影响。 留空则不修改。`；Input placeholder `例：国考`（autoFocus，Enter=确认）；
 - **批量编辑科目**：标题 `批量编辑科目`；描述同款（"科目"替换"考试类型"）；Input placeholder `例：行测文-言语`；**候选下拉**：输入非空时按"包含子串"过滤 `STANDARD_SUBJECTS`（33 项，来自 schedule-core config），列表 `max-h-40` 滚动，`onMouseDown` 选中回填（blur 延迟 150ms 收起，保证点击可命中）；输入框下方提示（逐字）：`标准科目共 33 项，输入可筛选候选`；
-- 两者按钮均 `取消`（ghost）/ `确认填写`（default）；**留空点确认 = 等价取消**（不触发应用）；打开时输入框清空（不预填）。
+- 两者按钮均 `取消`（ghost）/ `确认填写`（default）；打开时输入框清空（不预填）；
+- **回调接口（P1-F-01，重建须严格照此）**：这两个行级 Dialog 的 `onConfirm` 是**单个 `string` 位置参数**（`onConfirm(examType: string)` / `onConfirm(subject: string)`），**与整学员 BulkFillDialog 的对象签名不同**。点"确认填写"时的分支：输入 **trim 后非空 → 调 `onConfirm(trim 后的值)`**；输入 **trim 后为空 → 不调 `onConfirm`，改调 `onCancel()`**（走取消关闭路径，与点"取消"按钮等价——即"留空点确认"不是"仅静默不触发 onConfirm"，而是**必须触发 onCancel** 让弹窗按取消逻辑关闭）。Enter 键与点"确认填写"走同一 `handleConfirm` 分支。从遮罩关闭亦调 `onCancel()`。
 
 ### 8.8 导出栏（ExportBar）与下载行为
 
@@ -974,6 +1000,10 @@ return name.replace(/[\\/:*?"<>|]/g, "_").trim();
 
 补充：`darkMode: ["class"]`；圆角基准 `--radius: 0.5rem`（另有 `rounded-xl = radius+4px` 用于卡片/表格容器）；阴影 `shadow-card`（`0 2px 6px rgba(19,31,35,0.04)`）/ `shadow-card-hover`；徽章字号档 `text-2xs`（11px/16px）；顶栏渐变 `bg-app-header`（当前 from/to 同值渲染为纯色品牌青）。
 
+**类名 ↔ 变量映射说明（P2-4）**：8.2 步骤条 chip 的 Tailwind 类名 `text-app-bar-fg` 在 `tailwind.config.ts` 中映射到 CSS 变量 `--app-bar-fg-strong`（即 `"app-bar-fg": "hsl(var(--app-bar-fg-strong))"`）。故上表用变量名 `--app-bar-fg-strong`、组件用类名 `text-app-bar-fg`，二者指同一深青字色，不是两个值——重建时 chip 深字用类名 `text-app-bar-fg`。
+
+**"12 组"与"6 组"辨析（P2-5）**：本文引用 `../design/design.md` 时提到"课程类型 **12 组**色值"，指的是 6 个 CourseType **各配一套明亮+暗色**（`.dark`）值 = 6×2 = 12 组（完整明暗两套在 design.md）；本节 token 表只列**明亮模式的 6 组 badge**（每组含 bg/border/fg 三个变量）。两处数字不矛盾：12 = 明暗两套下的 6 类，6 = 单套明亮下的 6 类。
+
 ### 8.11 错误兜底
 
 顶层 `ErrorBoundary` 捕获渲染异常，展示红色错误卡：标题 `页面发生意外错误` + 错误 message（无则 `未知错误`）+ `重试` 按钮（重置边界重渲染），并 `console.error` 记录组件栈。
@@ -1017,7 +1047,7 @@ return name.replace(/[\\/:*?"<>|]/g, "_").trim();
 
 **来自基线一 `../v1/横版.xlsx`（旧格式），文件名 `测试学员-旧格式班级-13800138000.xlsx`** → 全 37 行 `studentName=测试学员`、`groupName=测试学员-旧格式班级-13800138000`、`phone=13800138000`、`examType=""`、`studyRecordId=docRecordId=""`：
 
-| # | 输入单元格原文（含换行 `\n`） | 授课时间/星期/时段 | 课程名称(列6，去`\n`) | 督学话术库(列7) | 督学情况(列8) | 科目(列11) |
+| # | 输入单元格原文（含换行 `\n`） | 授课时间/星期/时间段 | 课程名称(列6，去`\n`) | 督学话术库(列7) | 督学情况(列8) | 科目(列11) |
 |---|------------------------------|---------------------|------------------------|------------------|----------------|-------------|
 | 0 | `【直播课程】【题型精析】-「学」\n-行测-言语理解-4` | 2026/07/25 星期六 9:00-11:30 | `【直播课程】【题型精析】-「学」-行测-言语理解-4` | 空（live 无特殊模式） | `课前30分钟发送、课后30分钟后发送` | `行测文-言语`（V6"言语理解"命中） |
 | 1 | `小考-言语理解模块小考` | 2026/07/26 星期日 9:00-11:30 | 原文不变 | 空 | `课前30分钟发送-(刷题+小考话术)、课后30分钟发送` | `行测文-言语` |
