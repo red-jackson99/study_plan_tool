@@ -318,9 +318,52 @@ describe("E2E 快照 — baseline-v1（旧格式，37 条）", () => {
     }
   });
 
-  it("baseline-v1: 全部 subject 为空（旧格式无科目标记）", () => {
+  it("baseline-v1: 旧格式 subject 按 V6 关键词识别（命中写标准名，未命中为空）", () => {
+    // V6 对 cleanName 跑 SUBJECT_KEYWORD_MAP（最长优先、命中即止）：
+    //   命中写标准科目名；未命中留空（missingSubject 警告放行，不阻止导出，J25）
+    // 列表按 baseline-analysis.md 三、第 1–37 条顺序，对照映射表逐行验证
+    const expectedSubjects: string[] = [
+      "行测文-言语",  // [0]  7/25 Sat 9:00  言语理解-4   → 言语理解(4) → 行测文-言语
+      "行测文-言语",  // [1]  7/26 Sun 9:00  小考-言语理解模块小考   → 言语理解(4)
+      "行测文-言语",  // [2]  7/25 Sat 14:00 言语理解-5   → 言语理解(4)
+      "行测文-言语",  // [3]  7/21 Tue 19:00 言语理解-1   → 言语理解(4)
+      "行测文-言语",  // [4]  7/22 Wed 19:00 言语理解-2   → 言语理解(4)
+      "行测文-言语",  // [5]  7/23 Thu 19:00 言语理解-3   → 言语理解(4)
+      "行测文-言语",  // [6]  7/25 Sat 19:00 言语理解-6   → 言语理解(4)
+      "",             // [7]  7/31 Fri 9:00  小考-概括模块小考       → 未命中
+      "申论",         // [8]  8/01 Sat 9:00  申论-提出对策1          → 申论(2)
+      "申论",         // [9]  8/01 Sat 14:00 申论-提出对策2          → 申论(2)
+      "申论",         // [10] 7/28 Tue 19:00 申论-认知+概括1         → 申论(2)
+      "申论",         // [11] 7/29 Wed 19:00 申论-认知+概括2         → 申论(2)
+      "申论",         // [12] 7/30 Thu 19:00 申论-认知+概括3         → 申论(2)
+      "",             // [13] 8/03 Mon 9:00  小考-提出对策模块小考   → 未命中
+      "",             // [14] 8/07 Fri 9:00  小考-综合分析模块小考   → 未命中
+      "申论",         // [15] 8/08 Sat 9:00  申论-贯彻执行1          → 申论(2)
+      "",             // [16] 8/09 Sun 9:00  小考-贯彻执行模块小考   → 未命中
+      "申论",         // [17] 8/08 Sat 14:00 申论-贯彻执行2          → 申论(2)
+      "申论",         // [18] 8/04 Tue 19:00 申论-综合分析1          → 申论(2)
+      "申论",         // [19] 8/06 Thu 19:00 申论-综合分析2          → 申论(2)
+      "申论",         // [20] 8/08 Sat 19:00 申论-贯彻执行3          → 申论(2)
+      "申论",         // [21] 8/15 Sat 9:00  申论-申发论述5          → 申论(2)
+      "行测理-数量",  // [22] 8/16 Sun 9:00  行测-数量关系-1         → 数量关系(4) → 行测理-数量
+      "",             // [23] 8/15 Sat 14:00 小考-申发论述模块小考   → 未命中（申发论述≠申论子串）
+      "行测理-数量",  // [24] 8/16 Sun 14:00 行测-数量关系-2         → 数量关系(4)
+      "申论",         // [25] 8/11 Tue 19:00 申论-申发论述1          → 申论(2)
+      "申论",         // [26] 8/12 Wed 19:00 申论-申发论述2          → 申论(2)
+      "申论",         // [27] 8/13 Thu 19:00 申论-申发论述3          → 申论(2)
+      "申论",         // [28] 8/14 Fri 19:00 申论-申发论述4          → 申论(2)
+      "行测理-数量",  // [29] 8/16 Sun 19:00 行测-数量关系-3         → 数量关系(4)
+      "行测理-数量",  // [30] 8/18 Tue 9:00  小考-数量关系模块小考   → 数量关系(4)
+      "行测",         // [31] 8/23 Sun 9:00  【阶段模考】-强度检测卷①-行测 → 行测(2，粗兜底)
+      "申论",         // [32] 8/23 Sun 14:00 【阶段模考】-强度检测卷①-申论 → 申论(2)
+      "行测理-数量",  // [33] 8/17 Mon 19:00 行测-数量关系-4         → 数量关系(4)
+      "行测",         // [34] 8/23 Sun 19:00 【直播课程】-模考卷①讲解-行测理 → 行测(2，粗兜底，"行测文-言语"不匹配"行测理")
+      "行测",         // [35] 8/24 Mon 19:00 【直播课程】-模考卷①讲解-行测文 → 行测(2，粗兜底，"行测文-言语"不匹配"行测文")
+      "申论",         // [36] 8/25 Tue 19:00 【直播课程】-模考卷①讲解-申论  → 申论(2)
+    ];
+    expect(expectedSubjects.length).toBe(37);
     for (let i = 0; i < exportResult.rows.length; i++) {
-      expect(exportResult.rows[i].subject, `行${i + 2}`).toBe("");
+      expect(exportResult.rows[i].subject, `行${i + 2}`).toBe(expectedSubjects[i]);
     }
   });
 
@@ -376,19 +419,21 @@ describe("E2E 快照 — baseline-v2（新旧混存，37 条）", () => {
    *   rows[2] = 记录 #3，7/25 Sat 14:00，行4列G（新格式）
    *   rows[3] = 记录 #4，7/21 Tue 19:00，行5列C（新格式）
    */
-  it("baseline-v2: rows[0]（7/25 Sat 9:00）examType='国考', subject='行测文-言语1'（字面值）", () => {
+  it("baseline-v2: rows[0]（7/25 Sat 9:00）examType='国考', subject='行测文-言语'（V7 归一化：'行测文-言语1'→'行测文-言语'）", () => {
     expect(exportResult.rows[0].examType).toBe("国考");
-    expect(exportResult.rows[0].subject).toBe("行测文-言语1");
+    // V7: 字面 "行测文-言语1" 不在 STANDARD_SUBJECTS → inferSubjectFromKeywords 命中
+    //     "行测文-言语"（6字，序2）包含在 "行测文-言语1" 中 → 归一化为 "行测文-言语"
+    expect(exportResult.rows[0].subject).toBe("行测文-言语");
   });
 
-  it("baseline-v2: rows[2]（7/25 Sat 14:00）examType='国考', subject='行测文-言语1'（字面值）", () => {
+  it("baseline-v2: rows[2]（7/25 Sat 14:00）examType='国考', subject='行测文-言语'（V7 归一化）", () => {
     expect(exportResult.rows[2].examType).toBe("国考");
-    expect(exportResult.rows[2].subject).toBe("行测文-言语1");
+    expect(exportResult.rows[2].subject).toBe("行测文-言语");
   });
 
-  it("baseline-v2: rows[3]（7/21 Tue 19:00）examType='国考', subject='行测文-言语1'（字面值）", () => {
+  it("baseline-v2: rows[3]（7/21 Tue 19:00）examType='国考', subject='行测文-言语'（V7 归一化）", () => {
     expect(exportResult.rows[3].examType).toBe("国考");
-    expect(exportResult.rows[3].subject).toBe("行测文-言语1");
+    expect(exportResult.rows[3].subject).toBe("行测文-言语");
   });
 
   it("baseline-v2: 3 条新格式 courseName 已剥离前两个【】，以【直播课程】起头", () => {
@@ -400,15 +445,18 @@ describe("E2E 快照 — baseline-v2（新旧混存，37 条）", () => {
     expect(exportResult.rows[3].courseName).toMatch(/^【直播课程】/);
   });
 
-  it("baseline-v2: rows[31]（8/23 Sun 9:00，【阶段模考】旧格式）examType 为空，subject 为空", () => {
-    // 旧格式 examType 仍为空（单【】起头，未被误判为新格式），subject 也为空（字面值）
+  it("baseline-v2: rows[31]（8/23 Sun 9:00，【阶段模考】旧格式）examType 为空，subject='行测'（V6 粗兜底关键词）", () => {
+    // 旧格式（单【】起头，含"模考"特征词不误判为新格式）→ examType 为空
+    // V6: cleanName="【阶段模考】-「测」\n-强度检测卷①-行测"，
+    //     映射表最末"行测"(2字)命中"强度检测卷①-行测" → subject="行测"
     expect(exportResult.rows[31].examType).toBe("");
-    expect(exportResult.rows[31].subject).toBe("");
+    expect(exportResult.rows[31].subject).toBe("行测");
   });
 
-  it("baseline-v2: rows[32]（8/23 Sun 14:00，【阶段模考】旧格式）examType 为空，subject 为空", () => {
+  it("baseline-v2: rows[32]（8/23 Sun 14:00，【阶段模考】旧格式）examType 为空，subject='申论'（V6 关键词）", () => {
+    // V6: cleanName 含"申论" → subject="申论"
     expect(exportResult.rows[32].examType).toBe("");
-    expect(exportResult.rows[32].subject).toBe("");
+    expect(exportResult.rows[32].subject).toBe("申论");
   });
 
   it("baseline-v2: 全部旧格式记录 examType 均为空", () => {
@@ -420,12 +468,51 @@ describe("E2E 快照 — baseline-v2（新旧混存，37 条）", () => {
     }
   });
 
-  it("baseline-v2: 全部旧格式记录 subject 均为空", () => {
-    const newFormatIndices = new Set([0, 2, 3]);
+  it("baseline-v2: 全部记录 subject 按 V6/V7 规则（新格式 V7 归一化，旧格式 V6 关键词识别）", () => {
+    // [0][2][3] 新格式 V7: 字面 "行测文-言语1" 归一化 → "行测文-言语"
+    // 其余旧格式 V6: cleanName 跑映射表，命中写标准名，未命中留空（与 baseline-v1 同值）
+    const expectedSubjects: string[] = [
+      "行测文-言语",  // [0]  新格式 V7: "行测文-言语1" → "行测文-言语"
+      "行测文-言语",  // [1]  旧格式 V6: 言语理解 → 行测文-言语
+      "行测文-言语",  // [2]  新格式 V7
+      "行测文-言语",  // [3]  新格式 V7
+      "行测文-言语",  // [4]  旧格式 V6: 言语理解
+      "行测文-言语",  // [5]  旧格式 V6: 言语理解
+      "行测文-言语",  // [6]  旧格式 V6: 言语理解
+      "",             // [7]  旧格式 V6: 概括模块小考 → 未命中
+      "申论",         // [8]  旧格式 V6: 申论
+      "申论",         // [9]  旧格式 V6: 申论
+      "申论",         // [10] 旧格式 V6: 申论
+      "申论",         // [11] 旧格式 V6: 申论
+      "申论",         // [12] 旧格式 V6: 申论
+      "",             // [13] 旧格式 V6: 提出对策模块小考 → 未命中
+      "",             // [14] 旧格式 V6: 综合分析模块小考 → 未命中
+      "申论",         // [15] 旧格式 V6: 申论
+      "",             // [16] 旧格式 V6: 贯彻执行模块小考 → 未命中
+      "申论",         // [17] 旧格式 V6: 申论
+      "申论",         // [18] 旧格式 V6: 申论
+      "申论",         // [19] 旧格式 V6: 申论
+      "申论",         // [20] 旧格式 V6: 申论
+      "申论",         // [21] 旧格式 V6: 申论
+      "行测理-数量",  // [22] 旧格式 V6: 数量关系 → 行测理-数量
+      "",             // [23] 旧格式 V6: 申发论述模块小考 → 未命中（申发论述不含申论子串）
+      "行测理-数量",  // [24] 旧格式 V6: 数量关系
+      "申论",         // [25] 旧格式 V6: 申论
+      "申论",         // [26] 旧格式 V6: 申论
+      "申论",         // [27] 旧格式 V6: 申论
+      "申论",         // [28] 旧格式 V6: 申论
+      "行测理-数量",  // [29] 旧格式 V6: 数量关系
+      "行测理-数量",  // [30] 旧格式 V6: 数量关系模块小考 → 数量关系
+      "行测",         // [31] 旧格式 V6: 强度检测卷①-行测 → 行测(粗兜底)
+      "申论",         // [32] 旧格式 V6: 强度检测卷①-申论 → 申论
+      "行测理-数量",  // [33] 旧格式 V6: 数量关系
+      "行测",         // [34] 旧格式 V6: 模考卷①讲解-行测理 → 行测(粗兜底)
+      "行测",         // [35] 旧格式 V6: 模考卷①讲解-行测文 → 行测(粗兜底)
+      "申论",         // [36] 旧格式 V6: 模考卷①讲解-申论 → 申论
+    ];
+    expect(expectedSubjects.length).toBe(37);
     for (let i = 0; i < exportResult.rows.length; i++) {
-      if (!newFormatIndices.has(i)) {
-        expect(exportResult.rows[i].subject, `行${i + 2} subject`).toBe("");
-      }
+      expect(exportResult.rows[i].subject, `行${i + 2} subject`).toBe(expectedSubjects[i]);
     }
   });
 
